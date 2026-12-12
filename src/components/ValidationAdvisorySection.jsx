@@ -107,8 +107,14 @@ export default function ValidationAdvisorySection() {
             <div className="panel-pad">
               <h3 style={{ margin: '0 0 4px', fontSize: '15px' }}>Volume vs. distinct authors</h3>
               <p className="small" style={{ margin: 0 }}>
-                Route / Schedule Information leads both by message count (12) and distinct authors (11), ahead of
-                Service Quality / Comfort (11 messages, 9 authors).
+                {(() => {
+                  const byMsgs = [...themeSummary].sort((a, b) => b.messages - a.messages);
+                  const byAuthors = [...themeSummary].sort((a, b) => b.authors - a.authors);
+                  const topMsg = byMsgs[0];
+                  const topAuth = byAuthors[0];
+                  const secondMsg = byMsgs[1];
+                  return `${topAuth.theme} leads by distinct authors (${topAuth.authors} authors, ${topAuth.messages} messages), while ${topMsg.theme} has ${topMsg.messages} messages (${topMsg.authors} authors) vs. ${secondMsg.theme} (${secondMsg.messages} messages, ${secondMsg.authors} authors).`;
+                })()}
               </p>
             </div>
             <div className="tablewrap">

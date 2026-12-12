@@ -34,6 +34,8 @@ export const data = [
   { id: 'M035', thread: 'T05', sender: 'A33', recipient: 'A05', reply_level: 0, text: 'WHAT', theme: 'Other', sentiment: 'neutral', include: 1 },
   { id: 'M036', thread: 'T05', sender: 'A34', recipient: 'A05', reply_level: 0, text: 'LOUDER!', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
   { id: 'M037', thread: 'T05', sender: 'A35', recipient: 'A05', reply_level: 0, text: 'YESSS!!!', theme: 'Other', sentiment: 'positive', include: 1 },
+  { id: 'M038', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, text: "i don't even ride this as much dahil mas nakakasave ako ng oras 😜 PERO HINDI LAHAT MAY CHOICE KAGAYA KO!!", theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
+  { id: 'M039', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, text: "AND THE GOVERNMENT NOT DOING ANYTHING TO CHANGE EVERYONE'S (DRIVERS, COMMUTERS, AND OPERATORS) SITUATION??? #MarcosDuterteWalangPinagIba", theme: 'Funding / Service Continuity', sentiment: 'negative', include: 1 },
 ];
 
 export const threads = [
@@ -66,6 +68,12 @@ export const threads = [
     seed_account: 'A05',
     source: 'https://www.tiktok.com/@gw1yan/video/7682062159714536725?is_from_webapp=1&sender_device=pc&web_id=7668310468298245648',
     topic: 'EDSA Carousel funding / long-term support',
+  },
+  {
+    thread: 'T06',
+    seed_account: 'A36',
+    source: 'https://www.tiktok.com/@brews.berry/video/7703520350188965127?is_from_webapp=1&sender_device=pc&web_id=7668310468298245648',
+    topic: 'EDSA Carousel bus slowdowns / wasted travel time (11-2)',
   },
 ];
 

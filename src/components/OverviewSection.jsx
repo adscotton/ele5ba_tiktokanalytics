@@ -58,7 +58,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const totalMessages = rows.length;
   const sourceThreadsCount = new Set(rows.map((r) => r.thread)).size;
   const contributorsCount = new Set(rows.map((r) => r.sender)).size;
-  const interactionsCount = rows.filter((r) => r.recipient).length;
+  const interactionsCount = rows.filter((r) => r.recipient && r.sender !== r.recipient).length;
   const routeCount = rows.filter((r) => r.theme === 'Route / Schedule Information').length;
   const routeShare = totalMessages ? `${Math.round((routeCount / totalMessages) * 1000) / 10}%` : '0%';
   const includedRate = totalCollected ? `${Math.round((totalMessages / totalCollected) * 1000) / 10}%` : '0%';
@@ -84,13 +84,14 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const baselineY = 186;
   const topY = 34;
 
+  const stepX = threads.length > 1 ? (648 - 68) / (threads.length - 1) : 0;
   const msgPoints = threadCounts.map((v, i) => ({
-    x: 68 + i * 145,
+    x: 68 + i * stepX,
     y: baselineY - (v / chartMax) * (baselineY - topY),
     value: v,
   }));
   const posPoints = positiveCounts.map((v, i) => ({
-    x: 68 + i * 145,
+    x: 68 + i * stepX,
     y: baselineY - (v / chartMax) * (baselineY - topY),
     value: v,
   }));
