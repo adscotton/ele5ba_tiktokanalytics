@@ -35,9 +35,11 @@ export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
         TikTok Commuter <span className="tik-note">♪</span>
       </div>
       <div className="navlinks">
-        <a href="#entries">Explore entries</a>
-        <a href="#sources">Source threads</a>
+        <a href="#entries">Entries</a>
+        <a href="#sources">Sources</a>
+        <a href="#validation">Validation</a>
         <a href="#network-section">Network</a>
+        <a href="#advisory">Advisory</a>
       </div>
       <div className="nav-actions">
         <div className="nav-search">
@@ -70,15 +72,15 @@ export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
               setMenuOpen((prev) => !prev);
             }}
           >
-            <span className="avatar">AM</span>
+            <span className="avatar">G3</span>
             <svg viewBox="0 0 24 24" fill="none">
               <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
           <div className={`profile-menu${menuOpen ? ' open' : ''}`}>
             <div className="profile-head">
-              <b>Alex Morgan</b>
-              <span>Research analyst</span>
+              <b>Group 3 — TikTok</b>
+              <span>Commuter Advisory</span>
             </div>
             <a href="#overview" onClick={() => setMenuOpen(false)}>Profile settings</a>
             <a href="#entries" onClick={() => setMenuOpen(false)}>Team workspace</a>

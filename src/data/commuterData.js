@@ -87,3 +87,109 @@ export const shortThemeLabels = {
 
 export const advisory =
   'Before traveling on the EDSA Carousel, commuters should check their boarding and alighting point and the nearest connected station or terminal, especially for first-time trips. Route guidance should be verified against the current operator or LGU service information before publication.';
+
+export const excludedMessages = [
+  {
+    id: 'M015',
+    thread: 'T02',
+    sender: 'A18',
+    recipient: 'A02',
+    reply_level: 0,
+    text: '[emoji-only comment]',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
+  {
+    id: 'M026',
+    thread: 'T04',
+    sender: 'A24',
+    recipient: 'A04',
+    reply_level: 0,
+    text: '[emoji-only comment]',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
+];
+
+export const scopeMetadata = {
+  group: 'Group 3',
+  platform: 'TikTok',
+  topic: 'EDSA Carousel commute, route guidance, service comfort, and funding',
+  searchTerms: ['EDSA Carousel', 'carousel bus', 'late na', 'sira', 'traffic', 'biyahe', 'Ortigas', 'North EDSA'],
+  observationWindow: 'Up to 30 consecutive days (Preliminary — verify exact capture dates against live TikTok threads)',
+  captureDate: 'Preliminary screenshot capture (verify live thread date before final submission)',
+  selectionMethod: 'Public TikTok videos with visible commuter comment threads and nested replies',
+  dataQualityNote:
+    'M013/M014 (T02) and M024/M025 (T04) share identical wording ("laking tipid pag ganyannnn" / "woooooow"); verify against source screenshots before final submission.',
+};
+
+export const codebookMeta = {
+  labelVersion: 'Label Version 1 (Frozen)',
+  classificationMethod: 'Manual coding against predefined codebook rules',
+  tieBreakRules:
+    'If a message fits two themes, assign the primary theme it is mainly about. Use neutral only when no positive, negative, or mixed evaluation is present.',
+  sentimentRules: {
+    positive: 'Favorable, approving, helpful, or appreciative toward the primary theme.',
+    neutral: 'Question, factual statement, or no clear evaluation.',
+    negative: 'Complaint, criticism, frustration, or unfavorable evaluation.',
+    mixed: 'Both favorable and unfavorable evaluation in the same message.',
+  },
+  contextExamples: [
+    {
+      id: 'M030',
+      cue: 'Taglish negation ("di nakakaganda")',
+      explanation: 'Uses Taglish negation ("di nakakaganda") to express dissatisfaction with the carousel experience, shifting sentiment to negative.',
+    },
+    {
+      id: 'M009',
+      cue: 'Taglish hedging ("haha") + helpful guidance',
+      explanation: 'Despite "haha" and "baka mahirapan", the message gives supportive first-time commuter advice, making it positive toward Route / Schedule Information.',
+    },
+  ],
+};
+
+export const validationConfig = {
+  targetTheme: 'Route / Schedule Information',
+  selectionMethod: 'Deterministic stratified sample (5 assigned to target theme, 5 assigned to other themes) kept out of rule tuning.',
+  sampleIds: ['M001', 'M005', 'M008', 'M011', 'M019', 'M002', 'M017', 'M023', 'M029', 'M033'],
+};
+
+export const advisoryDetails = {
+  mainIssue: 'Route / Schedule Information',
+  competingIssue: 'Service Quality / Comfort',
+  citedMessages: [
+    {
+      id: 'M008',
+      thread: 'T01',
+      author: 'A13',
+      connection: 'Top-level route/transfer question directed to seed author A01 (in-degree 6), triggering peer reply M009 from A12.',
+    },
+    {
+      id: 'M019',
+      thread: 'T03',
+      author: 'A03',
+      connection: 'Nested reply by seed author A03 (in-degree 4, weighted 5) providing specific Main Ave → Ortigas alighting guidance.',
+    },
+  ],
+  partners: [
+    {
+      accountId: 'A01',
+      role: 'Primary Route-Guidance Hub',
+      justification: 'Seed author of T01 with the second-highest in-degree (6 distinct accounts, weighted 6) and the highest concentration of first-time route inquiries.',
+    },
+    {
+      accountId: 'A03',
+      role: 'Cross-Topic Experience & Route Amplifier',
+      justification: 'Seed author of T03 (in-degree 4, weighted 5) who actively replies to commenters (M017, M019, M022) and bridges route guidance with rush-hour comfort.',
+    },
+  ],
+  verificationSteps:
+    'Verify current EDSA Carousel stop/transfer status, official operator or DOTr/LGU announcement, date and time, and confirm A01 and A03 remain public and active.',
+  limitation:
+    'Preliminary dataset transcribed from supplied screenshots within a single observation window; complete live TikTok threads and exact capture dates must be verified before final submission.',
+  kpi: {
+    name: 'Route-information share among usable messages',
+    formula: 'Route-information messages / All usable messages × 100',
+    target: '≥ 45.0% (+10.7 percentage points) or ≥ 50% of route-information inquiries receiving verified peer/advisory replies in the next comparable 30-day window.',
+  },
+};

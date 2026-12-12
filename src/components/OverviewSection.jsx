@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { shortThemeLabels, themes, threads } from '../data/commuterData.js';
+import { data as allUsableData, excludedMessages, shortThemeLabels, themes, threads } from '../data/commuterData.js';
 
 const RING_RADIUS = 69;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -54,20 +54,27 @@ function buildAreaPath(points, baselineY) {
 export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
+  const totalCollected = allUsableData.length + excludedMessages.length;
   const totalMessages = rows.length;
   const sourceThreadsCount = new Set(rows.map((r) => r.thread)).size;
   const contributorsCount = new Set(rows.map((r) => r.sender)).size;
   const interactionsCount = rows.filter((r) => r.recipient).length;
   const routeCount = rows.filter((r) => r.theme === 'Route / Schedule Information').length;
   const routeShare = totalMessages ? `${Math.round((routeCount / totalMessages) * 1000) / 10}%` : '0%';
-  const includedRate = totalMessages ? `${Math.round((totalMessages / 37) * 1000) / 10}%` : '0%';
+  const includedRate = totalCollected ? `${Math.round((totalMessages / totalCollected) * 1000) / 10}%` : '0%';
   const edgeCoverage = totalMessages ? `${Math.round((interactionsCount / totalMessages) * 100)}%` : '0%';
 
   const themeCounts = {};
+  const themeAuthors = {};
   rows.forEach((r) => {
     themeCounts[r.theme] = (themeCounts[r.theme] || 0) + 1;
+    if (!themeAuthors[r.theme]) themeAuthors[r.theme] = new Set();
+    themeAuthors[r.theme].add(r.sender);
   });
   const maxTheme = Math.max(1, ...Object.values(themeCounts));
+  const topThemeEntry = Object.entries(themeCounts).sort((a, b) => b[1] - a[1])[0];
+  const topThemeShort = topThemeEntry ? shortThemeLabels[topThemeEntry[0]] || topThemeEntry[0] : '—';
+  const topThemeRatio = topThemeEntry && totalMessages ? topThemeEntry[1] / totalMessages : 0;
 
   const threadCounts = threads.map((t) => rows.filter((r) => r.thread === t.thread).length);
   const positiveCounts = threads.map(
@@ -155,7 +162,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
             value={totalMessages}
             subLabel="Included rate"
             subValue={includedRate}
-            ratio={totalMessages / 37}
+            ratio={totalCollected ? totalMessages / totalCollected : 0}
           />
           <span className="flow-arrow">→</span>
           <RingGauge
@@ -178,8 +185,8 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
             label="Themes"
             value={Object.keys(themes).length}
             subLabel="Top signal"
-            subValue="Route"
-            ratio={0.22}
+            subValue={topThemeShort}
+            ratio={topThemeRatio}
           />
         </div>
       </div>
@@ -286,6 +293,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
           <div className="theme-columns">
             {Object.keys(themes).map((themeName) => {
               const count = themeCounts[themeName] || 0;
+              const authorCount = themeAuthors[themeName]?.size || 0;
               const height = Math.max(26, (count / maxTheme) * 185);
               const isSelected = activeTheme === themeName;
               const isDimmed = activeTheme !== 'ALL' && !isSelected;
@@ -293,7 +301,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
                 <div
                   key={themeName}
                   className={`theme-col${isSelected ? ' is-active' : ''}${isDimmed ? ' is-dimmed' : ''}`}
-                  title={`${themeName}: ${count}`}
+                  title={`${themeName}: ${count} messages, ${authorCount} distinct authors`}
                   onClick={() => onThemeSelect(themeName)}
                 >
                   <div className="theme-column" style={{ '--h': `${height}px` }}>

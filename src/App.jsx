@@ -5,6 +5,7 @@ import OverviewSection from './components/OverviewSection.jsx';
 import EntriesSection from './components/EntriesSection.jsx';
 import SourcesSection from './components/SourcesSection.jsx';
 import NetworkSection from './components/NetworkSection.jsx';
+import ValidationAdvisorySection from './components/ValidationAdvisorySection.jsx';
 import ProjectDialog from './components/ProjectDialog.jsx';
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
         />
         <SourcesSection />
         <NetworkSection />
+        <ValidationAdvisorySection />
       </main>
       <ProjectDialog open={projectDialogOpen} onClose={() => setProjectDialogOpen(false)} />
     </>

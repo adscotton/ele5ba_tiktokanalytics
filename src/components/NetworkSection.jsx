@@ -1,24 +1,72 @@
 import { useMemo, useState } from 'react';
 import { data } from '../data/commuterData.js';
 
+function computeLargestWcc(nodes, edges, excludedAccount = null) {
+  const adj = {};
+  nodes.forEach((n) => {
+    if (n !== excludedAccount) adj[n] = new Set();
+  });
+  edges.forEach(({ source, target }) => {
+    if (source === excludedAccount || target === excludedAccount) return;
+    if (adj[source] && adj[target]) {
+      adj[source].add(target);
+      adj[target].add(source);
+    }
+  });
+
+  const visited = new Set();
+  let maxSize = 0;
+  for (const n of nodes) {
+    if (n === excludedAccount || visited.has(n)) continue;
+    const queue = [n];
+    visited.add(n);
+    let size = 0;
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      size += 1;
+      for (const nxt of adj[curr]) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    if (size > maxSize) maxSize = size;
+  }
+  return maxSize;
+}
+
 export default function NetworkSection() {
   const [selectedAccount, setSelectedAccount] = useState(null);
 
-  const { edges, nodes, indeg, windeg, topCandidate, graphWidth, graphHeight, positions } = useMemo(() => {
+  const {
+    edges,
+    nodes,
+    indeg,
+    windeg,
+    topInDegLeader,
+    topWeightedLeader,
+    wccBefore,
+    graphWidth,
+    graphHeight,
+    positions,
+  } = useMemo(() => {
     const ed = {};
     data.forEach((r) => {
       if (r.recipient && r.sender !== r.recipient) {
         const key = `${r.sender}|${r.recipient}`;
-        ed[key] = (ed[key] || 0) + 1;
+        if (!ed[key]) ed[key] = { weight: 0, messageIds: [] };
+        ed[key].weight += 1;
+        ed[key].messageIds.push(r.id);
       }
     });
 
     const indegMap = {};
     const windegMap = {};
-    Object.entries(ed).forEach(([k, w]) => {
+    Object.entries(ed).forEach(([k, info]) => {
       const [, recipient] = k.split('|');
       indegMap[recipient] = (indegMap[recipient] || 0) + 1;
-      windegMap[recipient] = (windegMap[recipient] || 0) + w;
+      windegMap[recipient] = (windegMap[recipient] || 0) + info.weight;
     });
 
     const nodeList = [...new Set(data.flatMap((r) => [r.sender, r.recipient]).filter(Boolean))];
@@ -34,22 +82,38 @@ export default function NetworkSection() {
       pos[n] = [cx + W * 0.39 * Math.cos(angle), cy + H * 0.38 * Math.sin(angle)];
     });
 
-    const cand = Object.entries(indegMap).sort((a, b) => b[1] - a[1])[0];
+    const edgeList = Object.entries(ed).map(([k, info]) => {
+      const [source, target] = k.split('|');
+      return { source, target, weight: info.weight, messageIds: info.messageIds };
+    });
+
+    const inDegLeader = Object.entries(indegMap).sort((a, b) => b[1] - a[1])[0];
+    const weightedLeader = Object.entries(windegMap).sort((a, b) => b[1] - a[1])[0];
+    const baseWcc = computeLargestWcc(nodeList, edgeList, null);
 
     return {
-      edges: Object.entries(ed).map(([k, w]) => {
-        const [source, target] = k.split('|');
-        return { source, target, weight: w };
-      }),
+      edges: edgeList,
       nodes: nodeList,
       indeg: indegMap,
       windeg: windegMap,
-      topCandidate: cand,
+      topInDegLeader: inDegLeader,
+      topWeightedLeader: weightedLeader,
+      wccBefore: baseWcc,
       graphWidth: W,
       graphHeight: H,
       positions: pos,
     };
   }, []);
+
+  const testedAccount = selectedAccount || (topInDegLeader ? topInDegLeader[0] : null);
+  const wccAfter = useMemo(
+    () => (testedAccount ? computeLargestWcc(nodes, edges, testedAccount) : wccBefore),
+    [nodes, edges, testedAccount, wccBefore]
+  );
+  const connectedEdges = useMemo(
+    () => (selectedAccount ? edges.filter((e) => e.source === selectedAccount || e.target === selectedAccount) : []),
+    [edges, selectedAccount]
+  );
 
   const toggleAccount = (account) => {
     setSelectedAccount((prev) => (prev === account ? null : account));
@@ -136,12 +200,33 @@ export default function NetworkSection() {
               })}
             </svg>
           </div>
-          {topCandidate && (
-            <p className="small">
-              Connector test: {topCandidate[0]} has the highest in-degree ({topCandidate[1]} distinct incoming
-              accounts). In the screenshot-derived sample, removing it does not reduce the global largest weakly
-              connected component, so it is not a cross-thread connector.
-            </p>
+          {testedAccount && (
+            <div className="network-diagnostics">
+              <p className="small">
+                <b>Rankings:</b>{' '}
+                {topInDegLeader && `${topInDegLeader[0]} leads in-degree (${topInDegLeader[1]} distinct senders)`}
+                {topWeightedLeader &&
+                  ` and ${topWeightedLeader[0]} leads weighted in-degree (${topWeightedLeader[1]} incoming interactions)`}
+                . {topInDegLeader?.[0] === topWeightedLeader?.[0]
+                  ? `${topInDegLeader?.[0]} receives broad one-off replies in T05, whereas A01 (6/6) and A03 (4/5) anchor route and experience threads.`
+                  : 'Compare broad reach vs. repeated replies.'}
+              </p>
+              <p className="small">
+                <b>Connector test ({testedAccount}):</b> Largest WCC before removal = <b>{wccBefore}</b> nodes; after
+                removing {testedAccount} = <b>{wccAfter}</b> nodes.{' '}
+                {wccAfter === wccBefore
+                  ? 'Component size is unchanged—T01 remains a 12-node component (M001–M012) independent of T05 (M027–M037), so this account is not a cross-thread bridge.'
+                  : `Removing ${testedAccount} shrinks the largest WCC by ${wccBefore - wccAfter} node(s).`}
+              </p>
+              {selectedAccount && connectedEdges.length > 0 && (
+                <p className="small">
+                  <b>Traceable edges for {selectedAccount}:</b>{' '}
+                  {connectedEdges
+                    .map((e) => `${e.source}→${e.target} (w=${e.weight}: ${e.messageIds.join(', ')})`)
+                    .join(' · ')}
+                </p>
+              )}
+            </div>
           )}
         </div>
 
