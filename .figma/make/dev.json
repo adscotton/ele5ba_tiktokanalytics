@@ -1,0 +1,5 @@
+{
+  "restartOn": [
+    "Group3_TikTok_Commuter_Advisory_FigmaMake_Package/**"
+  ]
+}

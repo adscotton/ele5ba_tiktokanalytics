@@ -1,0 +1,21 @@
+Group3_TikTok_Commuter_Advisory_FigmaMake_Package/
+├── README_FIGMA_MAKE.md
+├── MANIFEST.txt
+├── dashboard/
+│   └── Group3_TikTok_Commuter_Advisory_Dashboard.html
+├── data/
+│   └── Group3_TikTok_Commuter_Advisory_Data.xlsx
+├── assets/
+│   ├── c1.png
+│   ├── c2.png
+│   ├── c3.png
+│   ├── c4.png
+│   ├── c5.png
+│   ├── image(7).webp
+│   ├── image(8).webp
+│   ├── image(9).webp
+│   ├── image(10).webp
+│   └── image(20261212-074850).webp
+└── source_materials/
+    ├── LONG_TEST_4_Analytics_Application.pdf
+    └── Step_by_Step_Plan.pdf

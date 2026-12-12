@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="Group3_TikTok_Commuter_Advisory_FigmaMake_Package"
+preview_dir=".figma/make/dev-root"
+entrypoint="$source_dir/dashboard/Group3_TikTok_Commuter_Advisory_Dashboard.html"
+
+rm -rf "$preview_dir"
+mkdir -p "$preview_dir"
+cp -R "$source_dir"/. "$preview_dir"/
+cp "$entrypoint" "$preview_dir/index.html"
+
+exec pnpm dlx vite@^8.3.7 "$preview_dir" --port "$PORT" --host

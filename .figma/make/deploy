@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="Group3_TikTok_Commuter_Advisory_FigmaMake_Package"
+build_dir=".figma/make/deploy-dist"
+entrypoint="$source_dir/dashboard/Group3_TikTok_Commuter_Advisory_Dashboard.html"
+
+rm -rf "$build_dir"
+mkdir -p "$build_dir"
+cp -R "$source_dir"/. "$build_dir"/
+cp "$entrypoint" "$build_dir/index.html"
+
+[[ -f "$build_dir/index.html" ]] || {
+  echo "Expected static entrypoint at $build_dir/index.html" >&2
+  exit 1
+}
+figma make deploy --build-dir "$build_dir"

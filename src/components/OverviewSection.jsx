@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import { shortThemeLabels, themes, threads } from '../data/commuterData.js';
+
+const RING_RADIUS = 69;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function RingGauge({ label, value, subLabel, subValue, ratio }) {
+  const clamped = Math.max(0.08, Math.min(1, ratio));
+  const offset = RING_CIRCUMFERENCE * (1 - clamped);
+  return (
+    <div className="ring-stat">
+      <svg className="ring-svg" viewBox="0 0 160 160" aria-hidden="true">
+        <circle className="ring-track" cx="80" cy="80" r={RING_RADIUS} />
+        <circle
+          className="ring-progress"
+          cx="80"
+          cy="80"
+          r={RING_RADIUS}
+          strokeDasharray={RING_CIRCUMFERENCE}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <div className="ring-copy">
+        <span>{label}</span>
+        <b>{value}</b>
+        <small>{subLabel}</small>
+        <em>{subValue}</em>
+      </div>
+    </div>
+  );
+}
+
+function buildSmoothPath(points) {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x},${points[0].y}`;
+  let d = `M ${points[0].x},${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const cx = (p0.x + p1.x) / 2;
+    d += ` C ${cx},${p0.y} ${cx},${p1.y} ${p1.x},${p1.y}`;
+  }
+  return d;
+}
+
+function buildAreaPath(points, baselineY) {
+  if (points.length === 0) return '';
+  const line = buildSmoothPath(points);
+  const last = points[points.length - 1];
+  const first = points[0];
+  return `${line} L ${last.x},${baselineY} L ${first.x},${baselineY} Z`;
+}
+
+export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  const totalMessages = rows.length;
+  const sourceThreadsCount = new Set(rows.map((r) => r.thread)).size;
+  const contributorsCount = new Set(rows.map((r) => r.sender)).size;
+  const interactionsCount = rows.filter((r) => r.recipient).length;
+  const routeCount = rows.filter((r) => r.theme === 'Route / Schedule Information').length;
+  const routeShare = totalMessages ? `${Math.round((routeCount / totalMessages) * 1000) / 10}%` : '0%';
+  const includedRate = totalMessages ? `${Math.round((totalMessages / 37) * 1000) / 10}%` : '0%';
+  const edgeCoverage = totalMessages ? `${Math.round((interactionsCount / totalMessages) * 100)}%` : '0%';
+
+  const themeCounts = {};
+  rows.forEach((r) => {
+    themeCounts[r.theme] = (themeCounts[r.theme] || 0) + 1;
+  });
+  const maxTheme = Math.max(1, ...Object.values(themeCounts));
+
+  const threadCounts = threads.map((t) => rows.filter((r) => r.thread === t.thread).length);
+  const positiveCounts = threads.map(
+    (t) => rows.filter((r) => r.thread === t.thread && r.sentiment === 'positive').length
+  );
+  const chartMax = Math.max(1, ...threadCounts);
+  const baselineY = 186;
+  const topY = 34;
+
+  const msgPoints = threadCounts.map((v, i) => ({
+    x: 68 + i * 145,
+    y: baselineY - (v / chartMax) * (baselineY - topY),
+    value: v,
+  }));
+  const posPoints = positiveCounts.map((v, i) => ({
+    x: 68 + i * 145,
+    y: baselineY - (v / chartMax) * (baselineY - topY),
+    value: v,
+  }));
+
+  return (
+    <section id="overview">
+      <div className="overview-board">
+        <div className="metric-cluster">
+          <article className="ref-metric wide">
+            <svg className="metric-clock" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" fill="currentColor" opacity="0.88" />
+              <path d="M12 7v5l3.2 2" stroke="#111722" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <div>
+              <span>Total coded messages</span>
+              <b>{totalMessages}</b>
+            </div>
+            <svg className="metric-sparkline" viewBox="0 0 70 30" aria-hidden="true">
+              <defs>
+                <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38c8ea" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#38c8ea" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 2,25 L 18,19 L 34,23 L 52,13 L 68,4 L 68,28 L 2,28 Z"
+                fill="url(#sparkFill)"
+              />
+              <path
+                d="M 2,25 L 18,19 L 34,23 L 52,13 L 68,4"
+                fill="none"
+                stroke="#43d0f2"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </article>
+
+          <article className="ref-metric">
+            <div>
+              <span>Source threads</span>
+              <b>{sourceThreadsCount}</b>
+            </div>
+          </article>
+          <article className="ref-metric">
+            <div>
+              <span>Contributors</span>
+              <b>{contributorsCount}</b>
+            </div>
+          </article>
+          <article className="ref-metric">
+            <div>
+              <span>Route info share</span>
+              <b>{routeShare}</b>
+            </div>
+          </article>
+          <article className="ref-metric">
+            <div>
+              <span>Active themes</span>
+              <b>{Object.keys(themes).length}</b>
+            </div>
+          </article>
+        </div>
+
+        <div className="funnel">
+          <RingGauge
+            label="Messages"
+            value={totalMessages}
+            subLabel="Included rate"
+            subValue={includedRate}
+            ratio={totalMessages / 37}
+          />
+          <span className="flow-arrow">→</span>
+          <RingGauge
+            label="Accounts"
+            value={contributorsCount}
+            subLabel="Seed accounts"
+            subValue={threads.length}
+            ratio={Math.min(1, threads.length / Math.max(1, contributorsCount))}
+          />
+          <span className="flow-arrow">→</span>
+          <RingGauge
+            label="Interactions"
+            value={interactionsCount}
+            subLabel="Edge coverage"
+            subValue={edgeCoverage}
+            ratio={totalMessages ? interactionsCount / totalMessages : 0}
+          />
+          <span className="flow-arrow">→</span>
+          <RingGauge
+            label="Themes"
+            value={Object.keys(themes).length}
+            subLabel="Top signal"
+            subValue="Route"
+            ratio={0.22}
+          />
+        </div>
+      </div>
+
+      <div className="chart-row">
+        <article className="analytics-panel">
+          <h2>Thread activity insights</h2>
+          <div className="legend">
+            <span>
+              <i className="cyan" />
+              Messages
+            </span>
+            <span>
+              <i className="pink" />
+              Positive sentiment
+            </span>
+          </div>
+          <div className="timeline-wrap">
+            {hoveredIdx !== null && (
+              <div className="timeline-tooltip">
+                <b>{threads[hoveredIdx].thread}</b>
+                <span className="dot-cyan">● {threadCounts[hoveredIdx]} messages</span>
+                <span className="dot-pink">● {positiveCounts[hoveredIdx]} positive</span>
+              </div>
+            )}
+            <svg
+              className="timeline-svg"
+              viewBox="0 0 700 220"
+              role="img"
+              aria-label="Messages and positive sentiment by source thread"
+              onMouseLeave={() => setHoveredIdx(null)}
+            >
+              <defs>
+                <linearGradient id="cyanAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38c8ea" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#38c8ea" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="pinkAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ee4c81" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#ee4c81" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              {[34, 72, 110, 148, 186].map((y) => (
+                <line key={y} className="gridline" x1="40" y1={y} x2="675" y2={y} />
+              ))}
+
+              <path d={buildAreaPath(msgPoints, baselineY)} fill="url(#cyanAreaGrad)" />
+              <path d={buildAreaPath(posPoints, baselineY)} fill="url(#pinkAreaGrad)" />
+
+              <path className="line-a" d={buildSmoothPath(msgPoints)} />
+              <path className="line-b" d={buildSmoothPath(posPoints)} />
+
+              {threads.map((t, i) => {
+                const mp = msgPoints[i];
+                const pp = posPoints[i];
+                const isHover = hoveredIdx === i;
+                return (
+                  <g
+                    key={t.thread}
+                    onMouseEnter={() => setHoveredIdx(i)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <rect x={mp.x - 45} y={16} width={90} height={196} fill="transparent" />
+                    {isHover && (
+                      <line
+                        x1={mp.x}
+                        y1={topY}
+                        x2={mp.x}
+                        y2={baselineY}
+                        stroke="rgba(255,255,255,0.14)"
+                        strokeDasharray="4 4"
+                      />
+                    )}
+                    <circle
+                      cx={mp.x}
+                      cy={mp.y}
+                      r={isHover ? 6.5 : 5}
+                      fill="#40cef0"
+                      stroke="#111722"
+                      strokeWidth="2.5"
+                    />
+                    <circle
+                      cx={pp.x}
+                      cy={pp.y}
+                      r={isHover ? 6.5 : 5}
+                      fill="#f04c82"
+                      stroke="#111722"
+                      strokeWidth="2.5"
+                    />
+                    <text x={mp.x} y={210} textAnchor="middle">
+                      {t.thread}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </article>
+
+        <article className="analytics-panel">
+          <h2>Your most active themes</h2>
+          <p>*Click a bar to filter messages by theme</p>
+          <div className="theme-columns">
+            {Object.keys(themes).map((themeName) => {
+              const count = themeCounts[themeName] || 0;
+              const height = Math.max(26, (count / maxTheme) * 185);
+              const isSelected = activeTheme === themeName;
+              const isDimmed = activeTheme !== 'ALL' && !isSelected;
+              return (
+                <div
+                  key={themeName}
+                  className={`theme-col${isSelected ? ' is-active' : ''}${isDimmed ? ' is-dimmed' : ''}`}
+                  title={`${themeName}: ${count}`}
+                  onClick={() => onThemeSelect(themeName)}
+                >
+                  <div className="theme-column" style={{ '--h': `${height}px` }}>
+                    <b>{count}</b>
+                  </div>
+                  <label>{shortThemeLabels[themeName]}</label>
+                </div>
+              );
+            })}
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}
