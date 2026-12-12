@@ -80,6 +80,7 @@ export default function EntriesSection({
                 <tr>
                   <th>ID</th>
                   <th>Thread</th>
+                  <th>Date</th>
                   <th>Sender</th>
                   <th className="hide-mobile">Recipient</th>
                   <th>Theme</th>
@@ -91,7 +92,7 @@ export default function EntriesSection({
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
+                    <td colSpan={9} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
                       No messages match the current filters.
                     </td>
                   </tr>
@@ -100,6 +101,7 @@ export default function EntriesSection({
                     <tr key={r.id}>
                       <td className="id-cell">{r.id}</td>
                       <td>{r.thread}</td>
+                      <td className="small" style={{ whiteSpace: 'nowrap' }}>{r.date || '—'}</td>
                       <td>{r.sender}</td>
                       <td className="hide-mobile">{r.recipient || '—'}</td>
                       <td>

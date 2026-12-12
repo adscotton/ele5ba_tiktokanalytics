@@ -28,7 +28,9 @@ export default function SourcesSection() {
               </span>
             </div>
             <h3>{t.topic}</h3>
-            <p>Seed account {t.seed_account}</p>
+            <p>
+              Seed {t.seed_account} · {t.date_range} (cap. {t.capture_date})
+            </p>
             <span className="table-source">
               Open source video
               <svg viewBox="0 0 24 24" fill="none">
