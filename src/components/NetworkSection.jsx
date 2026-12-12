@@ -38,6 +38,7 @@ function computeLargestWcc(nodes, edges, excludedAccount = null) {
 
 export default function NetworkSection() {
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [rankSort, setRankSort] = useState({ key: 'windeg', direction: 'desc' });
 
   const {
     edges,
@@ -114,6 +115,32 @@ export default function NetworkSection() {
     () => (selectedAccount ? edges.filter((e) => e.source === selectedAccount || e.target === selectedAccount) : []),
     [edges, selectedAccount]
   );
+
+  const sortedRankingNodes = useMemo(() => {
+    const dir = rankSort.direction === 'asc' ? 1 : -1;
+    return [...nodes].sort((a, b) => {
+      if (rankSort.key === 'account') {
+        return a.localeCompare(b, undefined, { numeric: true }) * dir;
+      }
+      const va = rankSort.key === 'indeg' ? indeg[a] || 0 : windeg[a] || 0;
+      const vb = rankSort.key === 'indeg' ? indeg[b] || 0 : windeg[b] || 0;
+      if (va !== vb) return (va - vb) * dir;
+      return a.localeCompare(b, undefined, { numeric: true });
+    });
+  }, [nodes, indeg, windeg, rankSort]);
+
+  const toggleRankSort = (key) => {
+    setRankSort((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: key === 'account' ? 'asc' : 'desc' }
+    );
+  };
+
+  const renderRankArrow = (key) => {
+    if (rankSort.key !== key) return '⇅';
+    return rankSort.direction === 'asc' ? '▲' : '▼';
+  };
 
   const toggleAccount = (account) => {
     setSelectedAccount((prev) => (prev === account ? null : account));
@@ -239,13 +266,40 @@ export default function NetworkSection() {
             <table>
               <thead>
                 <tr>
-                  <th>Account</th>
-                  <th>In-degree</th>
-                  <th>Weighted</th>
+                  <th>
+                    <button
+                      type="button"
+                      className={`sort-header-btn${rankSort.key === 'account' ? ' is-sorted' : ''}`}
+                      onClick={() => toggleRankSort('account')}
+                    >
+                      <span>Account</span>
+                      <span className="sort-arrow" aria-hidden="true">{renderRankArrow('account')}</span>
+                    </button>
+                  </th>
+                  <th>
+                    <button
+                      type="button"
+                      className={`sort-header-btn${rankSort.key === 'indeg' ? ' is-sorted' : ''}`}
+                      onClick={() => toggleRankSort('indeg')}
+                    >
+                      <span>In-degree</span>
+                      <span className="sort-arrow" aria-hidden="true">{renderRankArrow('indeg')}</span>
+                    </button>
+                  </th>
+                  <th>
+                    <button
+                      type="button"
+                      className={`sort-header-btn${rankSort.key === 'windeg' ? ' is-sorted' : ''}`}
+                      onClick={() => toggleRankSort('windeg')}
+                    >
+                      <span>Weighted</span>
+                      <span className="sort-arrow" aria-hidden="true">{renderRankArrow('windeg')}</span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {nodes.map((account) => (
+                {sortedRankingNodes.map((account) => (
                   <tr
                     key={account}
                     className={`network-row${selectedAccount === account ? ' selected-row' : ''}`}

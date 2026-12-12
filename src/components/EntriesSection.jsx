@@ -1,4 +1,15 @@
+import { useMemo, useState } from 'react';
 import { advisory, themes, threads } from '../data/commuterData.js';
+
+const SORTABLE_COLUMNS = [
+  { key: 'id', label: 'ID' },
+  { key: 'thread', label: 'Thread' },
+  { key: 'date', label: 'Date' },
+  { key: 'sender', label: 'Sender' },
+  { key: 'recipient', label: 'Recipient', className: 'hide-mobile' },
+  { key: 'theme', label: 'Theme' },
+  { key: 'sentiment', label: 'Sentiment' },
+];
 
 export default function EntriesSection({
   rows,
@@ -9,8 +20,39 @@ export default function EntriesSection({
   onThemeChange,
   onSentimentChange,
 }) {
+  const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'asc' });
   const sourceByThread = Object.fromEntries(threads.map((t) => [t.thread, t.source]));
   const selectedThread = threads.find((t) => t.thread === threadFilter);
+
+  const toggleSort = (key) => {
+    setSortConfig((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: 'asc' }
+    );
+  };
+
+  const sortedRows = useMemo(() => {
+    const dir = sortConfig.direction === 'asc' ? 1 : -1;
+    return [...rows].sort((a, b) => {
+      if (sortConfig.key === 'date') {
+        const aMissing = !a.date || a.date === 'Not shown';
+        const bMissing = !b.date || b.date === 'Not shown';
+        if (aMissing && bMissing) return 0;
+        if (aMissing) return 1;
+        if (bMissing) return -1;
+        return a.date.localeCompare(b.date) * dir;
+      }
+      const va = String(a[sortConfig.key] || '');
+      const vb = String(b[sortConfig.key] || '');
+      return va.localeCompare(vb, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+    });
+  }, [rows, sortConfig]);
+
+  const renderArrow = (key) => {
+    if (sortConfig.key !== key) return '⇅';
+    return sortConfig.direction === 'asc' ? '▲' : '▼';
+  };
 
   return (
     <section className="section" id="entries">
@@ -78,26 +120,46 @@ export default function EntriesSection({
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Thread</th>
-                  <th>Date</th>
-                  <th>Sender</th>
-                  <th className="hide-mobile">Recipient</th>
-                  <th>Theme</th>
-                  <th>Sentiment</th>
+                  {SORTABLE_COLUMNS.map((col) => (
+                    <th key={col.key} className={col.className}>
+                      <button
+                        type="button"
+                        className={`sort-header-btn${sortConfig.key === col.key ? ' is-sorted' : ''}`}
+                        onClick={() => toggleSort(col.key)}
+                        aria-label={`Sort by ${col.label}`}
+                      >
+                        <span>{col.label}</span>
+                        <span className="sort-arrow" aria-hidden="true">
+                          {renderArrow(col.key)}
+                        </span>
+                      </button>
+                    </th>
+                  ))}
                   <th>Source</th>
-                  <th className="hide-mobile">Message</th>
+                  <th className="hide-mobile">
+                    <button
+                      type="button"
+                      className={`sort-header-btn${sortConfig.key === 'text' ? ' is-sorted' : ''}`}
+                      onClick={() => toggleSort('text')}
+                      aria-label="Sort by Message"
+                    >
+                      <span>Message</span>
+                      <span className="sort-arrow" aria-hidden="true">
+                        {renderArrow('text')}
+                      </span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {rows.length === 0 ? (
+                {sortedRows.length === 0 ? (
                   <tr>
                     <td colSpan={9} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
                       No messages match the current filters.
                     </td>
                   </tr>
                 ) : (
-                  rows.map((r) => (
+                  sortedRows.map((r) => (
                     <tr key={r.id}>
                       <td className="id-cell">{r.id}</td>
                       <td>{r.thread}</td>

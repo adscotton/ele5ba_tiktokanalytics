@@ -1162,3 +1162,32 @@ td:last-child {
     display: none;
   }
 }
+
+.sort-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+.sort-header-btn:hover,
+.sort-header-btn.is-sorted {
+  color: var(--accent-bright);
+}
+
+.sort-arrow {
+  font-size: 10px;
+  opacity: 0.65;
+  line-height: 1;
+}
+
+.sort-header-btn.is-sorted .sort-arrow {
+  opacity: 1;
+}
