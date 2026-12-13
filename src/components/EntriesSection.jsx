@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { advisory, themes, threads } from '../data/commuterData.js';
+import { themes, threads } from '../data/commuterData.js';
 
 const SORTABLE_COLUMNS = [
   { key: 'id', label: 'ID' },
@@ -97,8 +97,7 @@ export default function EntriesSection({
         </a>
       </div>
 
-      <div className="workspace">
-        <div className="panel">
+      <div className="panel">
           <div className="table-toolbar">
             <div className="filters">
               <div className="filter">
@@ -290,35 +289,20 @@ export default function EntriesSection({
             )}
           </div>
         </div>
-
-        <aside className="side-stack" id="insights">
-          <div className="panel panel-pad">
-            <div className="section-head">
-              <div>
-                <h2>Key advisory</h2>
-                <p>Evidence-led recommendation</p>
-              </div>
-            </div>
-            <div className="advisory">{advisory}</div>
-            <p className="small">Leading signal: Route / Schedule Information</p>
+        <div className="notice" style={{ marginTop: '14px' }}>
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 9v4m0 4h.01M10.3 4.5 2.7 18a2 2 0 0 0 1.8 3h15a2 2 0 0 0 1.8-3L13.7 4.5a2 2 0 0 0-3.4 0Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div>
+            <b>Preliminary dataset</b> — Findings are screenshot-derived and should be verified against source threads
+            before publication.
           </div>
-          <div className="notice">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 9v4m0 4h.01M10.3 4.5 2.7 18a2 2 0 0 0 1.8 3h15a2 2 0 0 0 1.8-3L13.7 4.5a2 2 0 0 0-3.4 0Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div>
-              <b>Preliminary dataset</b>
-              <br />
-              Findings are screenshot-derived and should be verified against source threads before publication.
-            </div>
-          </div>
-        </aside>
-      </div>
+        </div>
     </section>
   );
 }

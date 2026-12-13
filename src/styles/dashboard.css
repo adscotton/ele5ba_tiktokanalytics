@@ -1440,3 +1440,7 @@ th {
   line-height: 1.6;
   color: #e6ecf5;
 }
+
+.sentiment.mixed {
+  color: #f2b84b;
+}
