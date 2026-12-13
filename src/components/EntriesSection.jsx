@@ -13,12 +13,20 @@ const SORTABLE_COLUMNS = [
 
 export default function EntriesSection({
   rows,
+  totalCount,
   threadFilter,
   themeFilter,
   sentimentFilter,
+  windowPreset,
+  customStart,
+  customEnd,
   onThreadChange,
   onThemeChange,
   onSentimentChange,
+  onWindowPresetChange,
+  onCustomStartChange,
+  onCustomEndChange,
+  onResetFilters,
 }) {
   const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'asc' });
   const sourceByThread = Object.fromEntries(threads.map((t) => [t.thread, t.source]));
@@ -49,6 +57,12 @@ export default function EntriesSection({
     });
   }, [rows, sortConfig]);
 
+  const windowDays = useMemo(() => {
+    if (windowPreset !== 'CUSTOM' || !customStart || !customEnd) return null;
+    const ms = new Date(customEnd) - new Date(customStart);
+    return Math.floor(ms / (1000 * 60 * 60 * 24)) + 1;
+  }, [windowPreset, customStart, customEnd]);
+
   const renderArrow = (key) => {
     if (sortConfig.key !== key) return '⇅';
     return sortConfig.direction === 'asc' ? '▲' : '▼';
@@ -59,64 +73,109 @@ export default function EntriesSection({
       <div className="section-head">
         <div>
           <h2>Message entries</h2>
-          <p>Search and filter the coded commuter conversations.</p>
+          <p>
+            Search and filter the coded commuter conversations · Showing <b>{sortedRows.length}</b> of{' '}
+            <b>{totalCount}</b> messages
+          </p>
         </div>
-        <div className="filters">
-          <div className="filter">
-            <label htmlFor="thread">Thread</label>
-            <select id="thread" value={threadFilter} onChange={(e) => onThreadChange(e.target.value)}>
-              <option value="ALL">All threads</option>
-              {threads.map((t) => (
-                <option key={t.thread} value={t.thread}>
-                  {t.thread} — {t.topic}
-                </option>
-              ))}
-            </select>
-          </div>
-          <a
-            className="source-link"
-            href={selectedThread ? selectedThread.source : '#sources'}
-            target={selectedThread ? '_blank' : undefined}
-            rel={selectedThread ? 'noopener noreferrer' : undefined}
-          >
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>{selectedThread ? `Open ${selectedThread.thread} video` : 'View all sources'}</span>
-          </a>
-          <div className="filter">
-            <label htmlFor="theme">Theme</label>
-            <select id="theme" value={themeFilter} onChange={(e) => onThemeChange(e.target.value)}>
-              <option value="ALL">All themes</option>
-              {Object.keys(themes).map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filter">
-            <label htmlFor="sentiment">Sentiment</label>
-            <select id="sentiment" value={sentimentFilter} onChange={(e) => onSentimentChange(e.target.value)}>
-              <option value="ALL">All sentiments</option>
-              <option value="positive">positive</option>
-              <option value="neutral">neutral</option>
-              <option value="negative">negative</option>
-              <option value="mixed">mixed</option>
-            </select>
-          </div>
-        </div>
+        <a
+          className="source-link"
+          href={selectedThread ? selectedThread.source : '#sources'}
+          target={selectedThread ? '_blank' : undefined}
+          rel={selectedThread ? 'noopener noreferrer' : undefined}
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>{selectedThread ? `Open ${selectedThread.thread} video` : 'View all sources'}</span>
+        </a>
       </div>
 
       <div className="workspace">
         <div className="panel">
-          <div className="tablewrap">
+          <div className="table-toolbar">
+            <div className="filters">
+              <div className="filter">
+                <label htmlFor="thread">Thread</label>
+                <select id="thread" value={threadFilter} onChange={(e) => onThreadChange(e.target.value)}>
+                  <option value="ALL">All threads</option>
+                  {threads.map((t) => (
+                    <option key={t.thread} value={t.thread}>
+                      {t.thread} — {t.topic}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="filter">
+                <label htmlFor="theme">Theme</label>
+                <select id="theme" value={themeFilter} onChange={(e) => onThemeChange(e.target.value)}>
+                  <option value="ALL">All themes</option>
+                  {Object.keys(themes).map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="filter">
+                <label htmlFor="sentiment">Sentiment</label>
+                <select id="sentiment" value={sentimentFilter} onChange={(e) => onSentimentChange(e.target.value)}>
+                  <option value="ALL">All sentiments</option>
+                  <option value="positive">positive</option>
+                  <option value="neutral">neutral</option>
+                  <option value="negative">negative</option>
+                  <option value="mixed">mixed</option>
+                </select>
+              </div>
+              <div className="filter">
+                <label htmlFor="windowFilter">Observation window</label>
+                <select
+                  id="windowFilter"
+                  value={windowPreset}
+                  onChange={(e) => onWindowPresetChange(e.target.value)}
+                >
+                  <option value="ALL">All dates (Full capture)</option>
+                  <option value="LAST_30">30-day: Nov 14 – Dec 13, 2026</option>
+                  <option value="NOV_2026">30-day: Oct 15 – Nov 13, 2026</option>
+                  <option value="JUN_2025">30-day: Jun 1 – Jun 30, 2025</option>
+                  <option value="CUSTOM">Custom ≤30-day window…</option>
+                </select>
+              </div>
+              {windowPreset === 'CUSTOM' && (
+                <div className="date-window-inputs">
+                  <input
+                    type="date"
+                    aria-label="Observation window start date"
+                    value={customStart}
+                    onChange={(e) => onCustomStartChange(e.target.value)}
+                  />
+                  <span className="small">to</span>
+                  <input
+                    type="date"
+                    aria-label="Observation window end date"
+                    value={customEnd}
+                    onChange={(e) => onCustomEndChange(e.target.value)}
+                  />
+                  {windowDays !== null && (
+                    <span className={`window-badge${windowDays > 30 || windowDays < 1 ? ' is-warn' : ''}`}>
+                      {windowDays < 1
+                        ? 'Invalid range'
+                        : windowDays > 30
+                          ? `${windowDays} days (>30d limit)`
+                          : `${windowDays}d window`}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="tablewrap desktop-table">
             <table>
               <thead>
                 <tr>
@@ -155,7 +214,10 @@ export default function EntriesSection({
                 {sortedRows.length === 0 ? (
                   <tr>
                     <td colSpan={9} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
-                      No messages match the current filters.
+                      No messages match the current filters.{' '}
+                      <button type="button" className="filter-clear-all" onClick={onResetFilters}>
+                        Reset filters
+                      </button>
                     </td>
                   </tr>
                 ) : (
@@ -198,6 +260,34 @@ export default function EntriesSection({
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="mobile-cards">
+            {sortedRows.length === 0 ? (
+              <div className="mobile-empty">
+                <p className="small">No messages match the current filters.</p>
+                <button type="button" className="filter-clear-all" onClick={onResetFilters}>
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              sortedRows.map((r) => (
+                <article key={r.id} className="mobile-msg-card">
+                  <div className="mobile-msg-head">
+                    <span className="id-cell">{r.id}</span>
+                    <span>{r.thread}</span>
+                    <span className="small">{r.date || '—'}</span>
+                    <span className={`sentiment ${r.sentiment}`}>{r.sentiment}</span>
+                  </div>
+                  <p className="mobile-msg-text">{r.text}</p>
+                  <div className="mobile-msg-foot">
+                    <span className="pill">{r.theme}</span>
+                    <span className="small">
+                      {r.sender} → {r.recipient || '—'}
+                    </span>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
 

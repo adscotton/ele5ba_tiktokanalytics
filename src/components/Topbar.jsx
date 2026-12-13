@@ -2,7 +2,27 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('entries');
   const profileRef = useRef(null);
+
+  useEffect(() => {
+    const ids = ['entries', 'sources', 'network-section', 'validation', 'advisory'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-30% 0px -55% 0px' }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -35,11 +55,11 @@ export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
         TikTok Commuter <span className="tik-note">♪</span>
       </div>
       <div className="navlinks">
-        <a href="#entries">Entries</a>
-        <a href="#sources">Sources</a>
-        <a href="#validation">Validation</a>
-        <a href="#network-section">Network</a>
-        <a href="#advisory">Advisory</a>
+        <a href="#entries" className={activeSection === 'entries' ? 'active' : ''}>Entries</a>
+        <a href="#sources" className={activeSection === 'sources' ? 'active' : ''}>Sources</a>
+        <a href="#network-section" className={activeSection === 'network-section' ? 'active' : ''}>Network</a>
+        <a href="#validation" className={activeSection === 'validation' ? 'active' : ''}>Validation</a>
+        <a href="#advisory" className={activeSection === 'advisory' ? 'active' : ''}>Advisory</a>
       </div>
       <div className="nav-actions">
         <div className="nav-search">
@@ -79,7 +99,7 @@ export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
           </button>
           <div className={`profile-menu${menuOpen ? ' open' : ''}`}>
             <div className="profile-head">
-              <b>Group 3 — TikTok</b>
+              <b>Group 1 — TikTok</b>
               <span>Commuter Advisory</span>
             </div>
             <a href="#overview" onClick={() => setMenuOpen(false)}>Profile settings</a>

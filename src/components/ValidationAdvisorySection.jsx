@@ -11,11 +11,19 @@ import {
   validationConfig,
 } from '../data/commuterData.js';
 
+const STORAGE_KEY = 'tiktok_blind_validation_v1';
+
 export default function ValidationAdvisorySection() {
   const [blindMode, setBlindMode] = useState(true);
-  const [validatorChoices, setValidatorChoices] = useState(() =>
-    Object.fromEntries(validationConfig.sampleIds.map((id) => [id, null]))
-  );
+  const [validatorChoices, setValidatorChoices] = useState(() => {
+    const defaults = Object.fromEntries(validationConfig.sampleIds.map((id) => [id, null]));
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch {
+      return defaults;
+    }
+  });
 
   const themeSummary = useMemo(() => {
     return Object.keys(themes).map((themeName) => {
@@ -82,7 +90,25 @@ export default function ValidationAdvisorySection() {
   const baselinePct = data.length ? ((routeCount / data.length) * 100).toFixed(1) : '0.0';
 
   const setChoice = (id, value) => {
-    setValidatorChoices((prev) => ({ ...prev, [id]: value }));
+    setValidatorChoices((prev) => {
+      const next = { ...prev, [id]: value };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  };
+
+  const resetValidation = () => {
+    const defaults = Object.fromEntries(validationConfig.sampleIds.map((id) => [id, null]));
+    setValidatorChoices(defaults);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   return (
@@ -98,6 +124,9 @@ export default function ValidationAdvisorySection() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button type="button" className="secondary-btn" onClick={() => setBlindMode((b) => !b)}>
               {blindMode ? 'Reveal Label Version 1' : 'Hide Label Version 1 (Blind)'}
+            </button>
+            <button type="button" className="secondary-btn" onClick={resetValidation}>
+              Reset Marks
             </button>
           </div>
         </div>
@@ -249,7 +278,7 @@ export default function ValidationAdvisorySection() {
                   <tr>
                     <th>Thread</th>
                     <th>Route Info (Msgs / Authors)</th>
-                    <th>Service Quality (Msgs / Authors)</th>
+                    <th>Service &amp; Queuing (Msgs / Authors)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -279,33 +308,61 @@ export default function ValidationAdvisorySection() {
             </div>
           </div>
 
-          <div className="panel panel-pad">
-            <h3 style={{ margin: '0 0 8px', fontSize: '15px' }}>Partner accounts, KPI &amp; exclusions</h3>
-            {advisoryDetails.partners.map((p) => (
-              <p key={p.accountId} className="small" style={{ margin: '0 0 8px' }}>
-                <b>
-                  {p.accountId} — {p.role}:
-                </b>{' '}
-                {p.justification}
+          <div className="side-stack">
+            <div className="panel panel-pad">
+              <h3 style={{ margin: '0 0 12px', fontSize: '15px' }}>Partner accounts &amp; distinct roles</h3>
+              <div className="partner-grid">
+                {advisoryDetails.partners.map((p) => (
+                  <div key={p.accountId} className="partner-card">
+                    <div className="partner-head">
+                      <span className="id-cell">{p.accountId}</span>
+                      <span className="pill">{p.role}</span>
+                    </div>
+                    <p className="small" style={{ margin: '8px 0 0' }}>
+                      {p.justification}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel panel-pad">
+              <div className="kpi-card-head">
+                <h3 style={{ margin: 0, fontSize: '15px' }}>Follow-up KPI</h3>
+                <span className="pill">Baseline: {baselinePct}%</span>
+              </div>
+              <p className="small" style={{ margin: '6px 0 10px' }}>
+                {advisoryDetails.kpi.name} · <code>{advisoryDetails.kpi.formula}</code>
               </p>
-            ))}
-            <p className="small" style={{ margin: '10px 0 6px' }}>
-              <b>Verify before publishing:</b> {advisoryDetails.verificationSteps}
-            </p>
-            <p className="small" style={{ margin: '0 0 6px' }}>
-              <b>Limitation:</b> {advisoryDetails.limitation}
-            </p>
-            <p className="small" style={{ margin: '0 0 6px' }}>
-              <b>Follow-up KPI:</b> {advisoryDetails.kpi.name} ({advisoryDetails.kpi.formula})
-              <br />
-              <b>Baseline:</b> {routeCount} / {data.length} × 100 = <b>{baselinePct}%</b> · <b>Target:</b>{' '}
-              {advisoryDetails.kpi.target}
-            </p>
-            <p className="small" style={{ margin: '10px 0 0', paddingTop: '8px', borderTop: '1px solid var(--line)' }}>
-              <b>Scope &amp; exclusions:</b> {data.length + excludedMessages.length} collected, {data.length} retained,{' '}
-              {excludedMessages.length} excluded ({excludedMessages.map((e) => `${e.id}: ${e.exclusionReason}`).join('; ')}
-              ). {scopeMetadata.dataQualityNote}
-            </p>
+              <div className="kpi-bar-track" aria-label={`Baseline ${baselinePct}% toward 34% target`}>
+                <div className="kpi-bar-fill" style={{ width: `${Math.min(100, Number(baselinePct))}%` }} />
+                <div className="kpi-bar-target" style={{ left: '34%' }} title="Target: 34.0%" />
+              </div>
+              <div className="kpi-bar-labels">
+                <span>0%</span>
+                <span>Baseline: {routeCount}/{data.length} ({baselinePct}%)</span>
+                <span>Target: ≥34.0%</span>
+              </div>
+              <p className="small" style={{ margin: '10px 0 0' }}>
+                {advisoryDetails.kpi.target}
+              </p>
+            </div>
+
+            <div className="panel panel-pad">
+              <h3 style={{ margin: '0 0 8px', fontSize: '15px' }}>Verification, limitation &amp; exclusions</h3>
+              <p className="small" style={{ margin: '0 0 8px' }}>
+                <b>Verify before publishing:</b> {advisoryDetails.verificationSteps}
+              </p>
+              <p className="small" style={{ margin: '0 0 8px' }}>
+                <b>Limitation:</b> {advisoryDetails.limitation}
+              </p>
+              <p className="small" style={{ margin: 0, paddingTop: '8px', borderTop: '1px solid var(--line)' }}>
+                <b>Scope &amp; exclusions:</b> {data.length + excludedMessages.length} collected, {data.length} retained,{' '}
+                {excludedMessages.length} excluded (
+                {excludedMessages.map((e) => `${e.id}: ${e.exclusionReason}`).join('; ')}).{' '}
+                {scopeMetadata.dataQualityNote}
+              </p>
+            </div>
           </div>
         </div>
       </section>

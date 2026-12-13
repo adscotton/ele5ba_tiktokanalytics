@@ -7,6 +7,7 @@ export default function ProjectDialog({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return;
+    const prevFocus = document.activeElement;
     const timer = setTimeout(() => inputRef.current?.focus(), 0);
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -15,6 +16,9 @@ export default function ProjectDialog({ open, onClose }) {
     return () => {
       clearTimeout(timer);
       document.removeEventListener('keydown', handleKey);
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        prevFocus.focus();
+      }
     };
   }, [open, onClose]);
 

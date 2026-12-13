@@ -116,18 +116,29 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
                   <stop offset="100%" stopColor="#38c8ea" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path
-                d="M 2,25 L 18,19 L 34,23 L 52,13 L 68,4 L 68,28 L 2,28 Z"
-                fill="url(#sparkFill)"
-              />
-              <path
-                d="M 2,25 L 18,19 L 34,23 L 52,13 L 68,4"
-                fill="none"
-                stroke="#43d0f2"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              {(() => {
+                const maxSpark = Math.max(1, ...threadCounts);
+                const pts = threadCounts.map((v, i) => {
+                  const sx = threadCounts.length > 1 ? 2 + (i * 66) / (threadCounts.length - 1) : 35;
+                  const sy = 26 - (v / maxSpark) * 22;
+                  return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+                });
+                const lineStr = `M ${pts.join(' L ')}`;
+                const areaStr = `${lineStr} L 68,28 L 2,28 Z`;
+                return (
+                  <>
+                    <path d={areaStr} fill="url(#sparkFill)" />
+                    <path
+                      d={lineStr}
+                      fill="none"
+                      stroke="#43d0f2"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </>
+                );
+              })()}
             </svg>
           </article>
 
@@ -231,9 +242,17 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
                 </linearGradient>
               </defs>
 
-              {[34, 72, 110, 148, 186].map((y) => (
-                <line key={y} className="gridline" x1="40" y1={y} x2="675" y2={y} />
-              ))}
+              {[34, 72, 110, 148, 186].map((y, idx) => {
+                const tickVal = Math.round(((186 - y) / (186 - 34)) * chartMax);
+                return (
+                  <g key={y}>
+                    <line className="gridline" x1="40" y1={y} x2="675" y2={y} />
+                    <text x="32" y={y + 3} textAnchor="end" className="y-tick">
+                      {idx === 4 ? 0 : tickVal}
+                    </text>
+                  </g>
+                );
+              })}
 
               <path d={buildAreaPath(msgPoints, baselineY)} fill="url(#cyanAreaGrad)" />
               <path d={buildAreaPath(posPoints, baselineY)} fill="url(#pinkAreaGrad)" />
@@ -301,9 +320,18 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
               return (
                 <div
                   key={themeName}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
                   className={`theme-col${isSelected ? ' is-active' : ''}${isDimmed ? ' is-dimmed' : ''}`}
                   title={`${themeName}: ${count} messages, ${authorCount} distinct authors`}
                   onClick={() => onThemeSelect(themeName)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onThemeSelect(themeName);
+                    }
+                  }}
                 >
                   <div className="theme-column" style={{ '--h': `${height}px` }}>
                     <b>{count}</b>

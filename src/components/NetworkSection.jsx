@@ -38,6 +38,7 @@ function computeLargestWcc(nodes, edges, excludedAccount = null) {
 
 export default function NetworkSection() {
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [threadFilter, setThreadFilter] = useState('ALL');
   const [rankSort, setRankSort] = useState({ key: 'windeg', direction: 'desc' });
 
   const {
@@ -51,12 +52,16 @@ export default function NetworkSection() {
     graphWidth,
     graphHeight,
     positions,
+    threadByNode,
   } = useMemo(() => {
     const ed = {};
+    const nodeThread = {};
     data.forEach((r) => {
+      if (r.sender && !nodeThread[r.sender]) nodeThread[r.sender] = r.thread;
+      if (r.recipient && !nodeThread[r.recipient]) nodeThread[r.recipient] = r.thread;
       if (r.recipient && r.sender !== r.recipient) {
         const key = `${r.sender}|${r.recipient}`;
-        if (!ed[key]) ed[key] = { weight: 0, messageIds: [] };
+        if (!ed[key]) ed[key] = { weight: 0, messageIds: [], thread: r.thread };
         ed[key].weight += 1;
         ed[key].messageIds.push(r.id);
       }
@@ -73,19 +78,46 @@ export default function NetworkSection() {
     const nodeList = [...new Set(data.flatMap((r) => [r.sender, r.recipient]).filter(Boolean))];
     nodeList.sort((a, b) => (windegMap[b] || 0) - (windegMap[a] || 0) || (indegMap[b] || 0) - (indegMap[a] || 0));
 
-    const W = 1050;
-    const H = Math.max(500, Math.ceil(nodeList.length / 5) * 95);
-    const cx = W / 2;
-    const cy = H / 2;
+    // Group nodes by thread component into a clean multi-cluster grid
+    const byThread = {};
+    nodeList.forEach((n) => {
+      const th = nodeThread[n] || 'Other';
+      if (!byThread[th]) byThread[th] = [];
+      byThread[th].push(n);
+    });
+    const threadKeys = Object.keys(byThread).sort();
+    const cols = 3;
+    const cellW = 350;
+    const cellH = 270;
+    const W = cols * cellW;
+    const H = Math.max(520, Math.ceil(threadKeys.length / cols) * cellH);
     const pos = {};
-    nodeList.forEach((n, i) => {
-      const angle = (2 * Math.PI * i) / nodeList.length - Math.PI / 2;
-      pos[n] = [cx + W * 0.39 * Math.cos(angle), cy + H * 0.38 * Math.sin(angle)];
+
+    threadKeys.forEach((th, tIdx) => {
+      const members = byThread[th];
+      const col = tIdx % cols;
+      const row = Math.floor(tIdx / cols);
+      const cx = col * cellW + cellW / 2;
+      const cy = row * cellH + cellH / 2 + 8;
+
+      if (members.length === 1) {
+        pos[members[0]] = [cx, cy];
+        return;
+      }
+      // Put highest weighted-indegree hub at center of cluster
+      const hub = members[0];
+      pos[hub] = [cx, cy];
+      const satellites = members.slice(1);
+      const r = Math.min(108, 62 + satellites.length * 4);
+      satellites.forEach((n, i) => {
+        const angle = (2 * Math.PI * i) / satellites.length - Math.PI / 2;
+        pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+      });
     });
 
     const edgeList = Object.entries(ed).map(([k, info]) => {
       const [source, target] = k.split('|');
-      return { source, target, weight: info.weight, messageIds: info.messageIds };
+      return { source, target, weight: info.weight, messageIds: info.messageIds, thread: info.thread };
     });
 
     const inDegLeader = Object.entries(indegMap).sort((a, b) => b[1] - a[1])[0];
@@ -103,6 +135,7 @@ export default function NetworkSection() {
       graphWidth: W,
       graphHeight: H,
       positions: pos,
+      threadByNode: nodeThread,
     };
   }, []);
 
@@ -153,11 +186,28 @@ export default function NetworkSection() {
           <h2>Interaction network</h2>
           <p>Directed sender-to-recipient relationships across the sample. Click any account to highlight links.</p>
         </div>
-        {selectedAccount && (
-          <button type="button" className="secondary-btn" onClick={() => setSelectedAccount(null)}>
-            Clear highlight ({selectedAccount})
-          </button>
-        )}
+        <div className="filters">
+          <div className="filter">
+            <label htmlFor="networkThread">Highlight thread cluster</label>
+            <select
+              id="networkThread"
+              value={threadFilter}
+              onChange={(e) => setThreadFilter(e.target.value)}
+            >
+              <option value="ALL">All thread clusters</option>
+              {[...new Set(Object.values(threadByNode))].sort().map((th) => (
+                <option key={th} value={th}>
+                  {th} cluster
+                </option>
+              ))}
+            </select>
+          </div>
+          {selectedAccount && (
+            <button type="button" className="secondary-btn" onClick={() => setSelectedAccount(null)}>
+              Clear highlight ({selectedAccount})
+            </button>
+          )}
+        </div>
       </div>
       <div className="two">
         <div className="panel network-panel">
@@ -171,13 +221,16 @@ export default function NetworkSection() {
                   <path d="M0,0 L0,6 L7,3 z" fill="#ee4c81" />
                 </marker>
               </defs>
-              {edges.map(({ source, target, weight }) => {
+              {edges.map(({ source, target, weight, messageIds, thread }) => {
                 const [x1, y1] = positions[source];
                 const [x2, y2] = positions[target];
                 const isConnected = selectedAccount === source || selectedAccount === target;
-                const dimmed = selectedAccount && !isConnected;
+                const matchesThread = threadFilter === 'ALL' || thread === threadFilter;
+                const dimmed = !matchesThread || (selectedAccount && !isConnected);
+                const showWeight = weight > 1 || isConnected;
                 return (
-                  <g key={`${source}-${target}`} style={{ opacity: dimmed ? 0.16 : 1 }}>
+                  <g key={`${source}-${target}`} style={{ opacity: dimmed ? 0.14 : 1 }}>
+                    <title>{`${source} → ${target} (w=${weight}: ${messageIds.join(', ')})`}</title>
                     <line
                       x1={x1}
                       y1={y1}
@@ -187,9 +240,11 @@ export default function NetworkSection() {
                       strokeWidth={isConnected ? 2 + weight : 1 + weight}
                       markerEnd={isConnected ? 'url(#arrow-active)' : 'url(#arrow)'}
                     />
-                    <text x={(x1 + x2) / 2} y={(y1 + y2) / 2} fontSize="11" fill="#e6ecf5">
-                      {weight}
-                    </text>
+                    {showWeight && (
+                      <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 4} fontSize="11" fontWeight="700" fill="#e6ecf5">
+                        {weight}
+                      </text>
+                    )}
                   </g>
                 );
               })}
@@ -203,23 +258,24 @@ export default function NetworkSection() {
                       (e.source === selectedAccount && e.target === node) ||
                       (e.target === selectedAccount && e.source === node)
                   );
-                const dimmed = selectedAccount && !isSelected && !isNeighbor;
+                const matchesThread = threadFilter === 'ALL' || threadByNode[node] === threadFilter;
+                const dimmed = !matchesThread || (selectedAccount && !isSelected && !isNeighbor);
                 return (
                   <g
                     key={node}
                     className="network-node"
                     onClick={() => toggleAccount(node)}
-                    style={{ opacity: dimmed ? 0.28 : 1 }}
+                    style={{ opacity: dimmed ? 0.2 : 1 }}
                   >
                     <circle
                       cx={x}
                       cy={y}
-                      r="23"
+                      r="20"
                       fill={isSelected ? '#162838' : '#111722'}
                       stroke={isSelected ? '#ee4c81' : '#38c8ea'}
                       strokeWidth={isSelected ? 3 : 2}
                     />
-                    <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#f3f6fb">
+                    <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f3f6fb">
                       {node}
                     </text>
                   </g>
@@ -235,15 +291,15 @@ export default function NetworkSection() {
                 {topWeightedLeader &&
                   ` and ${topWeightedLeader[0]} leads weighted in-degree (${topWeightedLeader[1]} incoming interactions)`}
                 . {topInDegLeader?.[0] === topWeightedLeader?.[0]
-                  ? `${topInDegLeader?.[0]} receives broad one-off replies in T05, whereas A01 (6/6) and A03 (4/5) anchor route and experience threads.`
+                  ? `${topInDegLeader?.[0]} receives broad star replies in T07 (M040–M052), followed by A05 (11/11 in T05), while A01 (6/6 in T01) and A03 (4/5 in T03) anchor commuter route and experience threads.`
                   : 'Compare broad reach vs. repeated replies.'}
               </p>
               <p className="small">
                 <b>Connector test ({testedAccount}):</b> Largest WCC before removal = <b>{wccBefore}</b> nodes; after
                 removing {testedAccount} = <b>{wccAfter}</b> nodes.{' '}
                 {wccAfter === wccBefore
-                  ? 'Component size is unchanged—T01 remains a 12-node component (M001–M012) independent of T05 (M027–M037), so this account is not a cross-thread bridge.'
-                  : `Removing ${testedAccount} shrinks the largest WCC by ${wccBefore - wccAfter} node(s).`}
+                  ? 'Component size is unchanged—independent thread components remain intact, so this account is not a cross-thread bridge.'
+                  : `Removing ${testedAccount} shrinks the largest WCC from ${wccBefore} to ${wccAfter} nodes (isolating its thread replies while T01 M001–M012 and T05 M027–M037 remain 12-node components), confirming threads are disconnected and an advisory must be seeded across multiple hubs (e.g., A01 and A03).`}
               </p>
               {selectedAccount && connectedEdges.length > 0 && (
                 <p className="small">

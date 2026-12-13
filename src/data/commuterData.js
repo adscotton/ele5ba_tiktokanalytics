@@ -13,29 +13,42 @@ export const data = [
   { id: 'M012', thread: 'T01', sender: 'A16', recipient: 'A01', reply_level: 0, date: 'Not shown', text: 'Paano naman po pag MOA to north edsa?', theme: 'Route / Schedule Information', sentiment: 'neutral', include: 1 },
   { id: 'M013', thread: 'T02', sender: 'A17', recipient: 'A02', reply_level: 0, date: '2026-12-12', text: 'laking tipid pag ganyannnn', theme: 'Fare / Payment', sentiment: 'positive', include: 1 },
   { id: 'M014', thread: 'T02', sender: 'A17', recipient: 'A02', reply_level: 0, date: '2026-12-12', text: 'woooooow', theme: 'Other', sentiment: 'positive', include: 1 },
-  { id: 'M016', thread: 'T03', sender: 'A19', recipient: 'A03', reply_level: 0, date: '2025-06-02', text: 'kamusta pag rush hour?', theme: 'Service Quality / Comfort', sentiment: 'neutral', include: 1 },
-  { id: 'M017', thread: 'T03', sender: 'A03', recipient: 'A19', reply_level: 1, date: '2025-06-02', text: 'nag carousel or mrt kami in the morning between 7:30am to 8:30am. yun, parang never namin nadatnan cubao mrt stn na walang tao. pero carousel, once lang kami pumila in 3 months!', theme: 'Service Quality / Comfort', sentiment: 'positive', include: 1 },
-  { id: 'M018', thread: 'T03', sender: 'A19', recipient: 'A03', reply_level: 1, date: '2025-06-02', text: 'nice! sana mag improve din yung mga terminal tulad nung sa ortigas', theme: 'Service Quality / Comfort', sentiment: 'positive', include: 1 },
+  { id: 'M016', thread: 'T03', sender: 'A19', recipient: 'A03', reply_level: 0, date: '2025-06-02', text: 'kamusta pag rush hour?', theme: 'Service Quality & Queuing', sentiment: 'neutral', include: 1 },
+  { id: 'M017', thread: 'T03', sender: 'A03', recipient: 'A19', reply_level: 1, date: '2025-06-02', text: 'nag carousel or mrt kami in the morning between 7:30am to 8:30am. yun, parang never namin nadatnan cubao mrt stn na walang tao. pero carousel, once lang kami pumila in 3 months!', theme: 'Service Quality & Queuing', sentiment: 'positive', include: 1 },
+  { id: 'M018', thread: 'T03', sender: 'A19', recipient: 'A03', reply_level: 1, date: '2025-06-02', text: 'nice! sana mag improve din yung mga terminal tulad nung sa ortigas', theme: 'Service Quality & Queuing', sentiment: 'positive', include: 1 },
   { id: 'M019', thread: 'T03', sender: 'A03', recipient: 'A19', reply_level: 2, date: '2025-06-02', text: 'yess, from main ave you can get off at ortigas', theme: 'Route / Schedule Information', sentiment: 'positive', include: 1 },
   { id: 'M020', thread: 'T03', sender: 'A20', recipient: 'A03', reply_level: 0, date: '2025-06-02', text: 'may carousel po ba cubao to ortigas?', theme: 'Route / Schedule Information', sentiment: 'neutral', include: 1 },
   { id: 'M021', thread: 'T03', sender: 'A21', recipient: 'A03', reply_level: 0, date: '2025-06-02', text: 'May UV sa may meralco to ayala 90 pesos', theme: 'Fare / Payment', sentiment: 'neutral', include: 1 },
-  { id: 'M022', thread: 'T03', sender: 'A03', recipient: 'A21', reply_level: 1, date: '2025-06-02', text: 'yess, mabilis lang din and nakaupo ang pila. sure makakasakay and nakaupo of course, kaso super tagal ng byahe for us! kaya hindi na namin sya ginagawa', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
-  { id: 'M023', thread: 'T03', sender: 'A22', recipient: 'A03', reply_level: 0, date: '2025-06-04', text: 'No, mas mabilis sa carousel. From experience if galing kang North Ave station puno lahat. Tapos ang haba pa ng pila parang wala ka ng choice. I tried as well from south, Ortigas station SUPER HABA pila. I guess it depends saan ka galing.', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
-  { id: 'M024', thread: 'T04', sender: 'A23', recipient: 'A04', reply_level: 0, date: '2026-12-12', text: 'laking tipid pag ganyannnn', theme: 'Funding / Service Continuity', sentiment: 'positive', include: 1 },
+  { id: 'M022', thread: 'T03', sender: 'A03', recipient: 'A21', reply_level: 1, date: '2025-06-02', text: 'yess, mabilis lang din and nakaupo ang pila. sure makakasakay and nakaupo of course, kaso super tagal ng byahe for us! kaya hindi na namin sya ginagawa', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
+  { id: 'M023', thread: 'T03', sender: 'A22', recipient: 'A03', reply_level: 0, date: '2025-06-04', text: 'No, mas mabilis sa carousel. From experience if galing kang North Ave station puno lahat. Tapos ang haba pa ng pila parang wala ka ng choice. I tried as well from south, Ortigas station SUPER HABA pila. I guess it depends saan ka galing.', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
+  { id: 'M024', thread: 'T04', sender: 'A23', recipient: 'A04', reply_level: 0, date: '2026-12-12', text: 'laking tipid pag ganyannnn', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
   { id: 'M025', thread: 'T04', sender: 'A23', recipient: 'A04', reply_level: 0, date: '2026-12-12', text: 'woooooow', theme: 'Other', sentiment: 'positive', include: 1 },
-  { id: 'M027', thread: 'T05', sender: 'A25', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'Sa carousel hindi nakakahulas magcommute', theme: 'Service Quality / Comfort', sentiment: 'positive', include: 1 },
-  { id: 'M028', thread: 'T05', sender: 'A26', recipient: 'A05', reply_level: 0, date: '2026-09-08', text: 'edsa carousel ang nagliligtas ng long-distance relationship namin 😭😭', theme: 'Service Quality / Comfort', sentiment: 'positive', include: 1 },
-  { id: 'M029', thread: 'T05', sender: 'A27', recipient: 'A05', reply_level: 0, date: '2026-09-09', text: 'Akala ko private owned na ang mga carousel bus kaya may pamasahe na po?', theme: 'Funding / Service Continuity', sentiment: 'neutral', include: 1 },
-  { id: 'M030', thread: 'T05', sender: 'A28', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'I swear di nakakaganda don Ang carousel', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
-  { id: 'M031', thread: 'T05', sender: 'A29', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'Pondo ng bayan ibalik, Pwede pa balik?', theme: 'Funding / Service Continuity', sentiment: 'positive', include: 1 },
-  { id: 'M032', thread: 'T05', sender: 'A30', recipient: 'A05', reply_level: 0, date: '2026-10-30', text: 'LOUDERRRRR', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
-  { id: 'M033', thread: 'T05', sender: 'A31', recipient: 'A05', reply_level: 0, date: '2026-11-02', text: 'nakakaunti lang yan pag rush hour, napakagahaman ng mga konduktor. Grabe sa siksikan', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
+  { id: 'M027', thread: 'T05', sender: 'A25', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'Sa carousel hindi nakakahulas magcommute', theme: 'Service Quality & Queuing', sentiment: 'positive', include: 1 },
+  { id: 'M028', thread: 'T05', sender: 'A26', recipient: 'A05', reply_level: 0, date: '2026-09-08', text: 'edsa carousel ang nagliligtas ng long-distance relationship namin 😭😭', theme: 'Service Quality & Queuing', sentiment: 'positive', include: 1 },
+  { id: 'M029', thread: 'T05', sender: 'A27', recipient: 'A05', reply_level: 0, date: '2026-09-09', text: 'Akala ko private owned na ang mga carousel bus kaya may pamasahe na po?', theme: 'Campaigns / Public Advocacy', sentiment: 'neutral', include: 1 },
+  { id: 'M030', thread: 'T05', sender: 'A28', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'I swear di nakakaganda don Ang carousel', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
+  { id: 'M031', thread: 'T05', sender: 'A29', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'Pondo ng bayan ibalik, Pwede pa balik?', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M032', thread: 'T05', sender: 'A30', recipient: 'A05', reply_level: 0, date: '2026-10-30', text: 'LOUDERRRRR', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
+  { id: 'M033', thread: 'T05', sender: 'A31', recipient: 'A05', reply_level: 0, date: '2026-11-02', text: 'nakakaunti lang yan pag rush hour, napakagahaman ng mga konduktor. Grabe sa siksikan', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
   { id: 'M034', thread: 'T05', sender: 'A32', recipient: 'A05', reply_level: 0, date: '2026-09-07', text: 'tama, pakiss nga', theme: 'Other', sentiment: 'positive', include: 1 },
   { id: 'M035', thread: 'T05', sender: 'A33', recipient: 'A05', reply_level: 0, date: '2026-09-05', text: 'WHAT', theme: 'Other', sentiment: 'neutral', include: 1 },
-  { id: 'M036', thread: 'T05', sender: 'A34', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'LOUDER!', theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
+  { id: 'M036', thread: 'T05', sender: 'A34', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'LOUDER!', theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
   { id: 'M037', thread: 'T05', sender: 'A35', recipient: 'A05', reply_level: 0, date: '2026-09-06', text: 'YESSS!!!', theme: 'Other', sentiment: 'positive', include: 1 },
-  { id: 'M038', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, date: '2026-11-02', text: "i don't even ride this as much dahil mas nakakasave ako ng oras 😜 PERO HINDI LAHAT MAY CHOICE KAGAYA KO!!", theme: 'Service Quality / Comfort', sentiment: 'negative', include: 1 },
-  { id: 'M039', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, date: '2026-11-02', text: "AND THE GOVERNMENT NOT DOING ANYTHING TO CHANGE EVERYONE'S (DRIVERS, COMMUTERS, AND OPERATORS) SITUATION??? #MarcosDuterteWalangPinagIba", theme: 'Funding / Service Continuity', sentiment: 'negative', include: 1 },
+  { id: 'M038', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, date: '2026-11-02', text: "i don't even ride this as much dahil mas nakakasave ako ng oras 😜 PERO HINDI LAHAT MAY CHOICE KAGAYA KO!!", theme: 'Service Quality & Queuing', sentiment: 'negative', include: 1 },
+  { id: 'M039', thread: 'T06', sender: 'A36', recipient: 'A36', reply_level: 0, date: '2026-11-02', text: "AND THE GOVERNMENT NOT DOING ANYTHING TO CHANGE EVERYONE'S (DRIVERS, COMMUTERS, AND OPERATORS) SITUATION??? #MarcosDuterteWalangPinagIba", theme: 'Campaigns / Public Advocacy', sentiment: 'negative', include: 1 },
+  { id: 'M040', thread: 'T07', sender: 'A38', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Very supportive and effort ng AzRalph fandom din talaga.', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M041', thread: 'T07', sender: 'A39', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'om my god my azralph', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M042', thread: 'T07', sender: 'A40', recipient: 'A37', reply_level: 0, date: '2026-12-02', text: 'ang ganndaaaaaaaaa 😍💗', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M043', thread: 'T07', sender: 'A41', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'AzRalph🫶#TrisLia', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M044', thread: 'T07', sender: 'A42', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Atakeee talaga 🔥 #TrisLia #AzRalph💜💛🤎✨', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M045', thread: 'T07', sender: 'A43', recipient: 'A37', reply_level: 0, date: '2026-12-02', text: 'Wow taray azralph ❤️❤️❤️', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M046', thread: 'T07', sender: 'A44', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'wow', theme: 'Other', sentiment: 'positive', include: 1 },
+  { id: 'M047', thread: 'T07', sender: 'A45', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Omgggg!!!', theme: 'Other', sentiment: 'positive', include: 1 },
+  { id: 'M048', thread: 'T07', sender: 'A46', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Ang ganda [with sticker]', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M049', thread: 'T07', sender: 'A47', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'wow 😭', theme: 'Other', sentiment: 'positive', include: 1 },
+  { id: 'M050', thread: 'T07', sender: 'A48', recipient: 'A37', reply_level: 0, date: '2026-11-30', text: 'ang ganda', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
+  { id: 'M051', thread: 'T07', sender: 'A46', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Wow 🤩', theme: 'Other', sentiment: 'positive', include: 1 },
+  { id: 'M052', thread: 'T07', sender: 'A49', recipient: 'A37', reply_level: 0, date: '2026-11-26', text: 'Ang yayaman ng fandom nila', theme: 'Campaigns / Public Advocacy', sentiment: 'positive', include: 1 },
 ];
 
 export const threads = [
@@ -87,26 +100,34 @@ export const threads = [
     source: 'https://www.tiktok.com/@brews.berry/video/7703520350188965127?is_from_webapp=1&sender_device=pc&web_id=7668310468298245648',
     topic: 'EDSA Carousel bus slowdowns / wasted travel time',
   },
+  {
+    thread: 'T07',
+    seed_account: 'A37',
+    capture_date: '2026-12-13',
+    date_range: '2026-11-25 to 2026-12-02',
+    source: 'https://www.tiktok.com/@trobadvertisingservices/video/7712091549194063124?is_from_webapp=1&sender_device=pc&web_id=7668310468298245648',
+    topic: 'EDSA Carousel bus wrap campaign (@trobadvertisingservices)',
+  },
 ];
 
 export const themes = {
   'Route / Schedule Information': 'Questions or information about routes, stops, directions, travel times, boarding, or alighting.',
-  'Service Quality / Comfort': 'Comments about crowding, waiting, seating, comfort, noise, convenience, or general commuter experience.',
+  'Service Quality & Queuing': 'Comments about crowding, queuing/lines (pila), waiting, seating, comfort, or travel speed.',
+  'Campaigns / Public Advocacy': 'Comments about bus-wrap campaigns, public funding, government accountability, or service continuity.',
   'Fare / Payment': 'Comments primarily about fare, payment, cost, or affordability.',
-  'Funding / Service Continuity': 'Comments about government funding, budget allocation, continued operation, or long-term support.',
-  Other: 'Relevant discussion that does not primarily fit the other themes.',
+  Other: 'Short generic exclamations or reactions that do not fit the four substantive themes.',
 };
 
 export const shortThemeLabels = {
   'Route / Schedule Information': 'Route info',
-  'Service Quality / Comfort': 'Service',
+  'Service Quality & Queuing': 'Service/Queue',
+  'Campaigns / Public Advocacy': 'Campaigns',
   'Fare / Payment': 'Fare',
-  'Funding / Service Continuity': 'Funding',
   Other: 'Other',
 };
 
 export const advisory =
-  'Before traveling on the EDSA Carousel, commuters should check their boarding and alighting point and the nearest connected station or terminal, especially for first-time trips. Route guidance should be verified against the current operator or LGU service information before publication.';
+  'For EDSA Carousel trips, first-time commuters should confirm exact boarding points and rail transfers in advance—such as Monumento (behind SM Grand Central), Main Ave/Ortigas connections, and LRT-1 transfers at Gil Puyat or EDSA Taft for North EDSA–MOA trips—and budget ₱50–₱60 for end-to-end fares. Expect heavy queues at North Ave and Ortigas stations during morning rush hour (7:30–8:30 AM), and allow extra buffer or rail alternatives when peak lines build up. Before publishing, verify current stop access and fare matrices against official DOTr or operator advisories.';
 
 export const excludedMessages = [
   {
@@ -129,13 +150,62 @@ export const excludedMessages = [
     include: 0,
     exclusionReason: 'Emoji-only comment with no readable meaning',
   },
+  {
+    id: 'M053',
+    thread: 'T07',
+    sender: 'A50',
+    recipient: 'A37',
+    reply_level: 0,
+    text: '😍😍😍',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
+  {
+    id: 'M054',
+    thread: 'T07',
+    sender: 'A51',
+    recipient: 'A37',
+    reply_level: 0,
+    text: '😍😍😍',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
+  {
+    id: 'M055',
+    thread: 'T07',
+    sender: 'A52',
+    recipient: 'A37',
+    reply_level: 0,
+    text: '❤️❤️❤️',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
+  {
+    id: 'M056',
+    thread: 'T07',
+    sender: 'A52',
+    recipient: 'A37',
+    reply_level: 0,
+    text: '🥰🥰🥰',
+    include: 0,
+    exclusionReason: 'Emoji-only comment with no readable meaning',
+  },
 ];
 
 export const scopeMetadata = {
-  group: 'Group 3',
+  group: 'Group 1',
   platform: 'TikTok',
   topic: 'EDSA Carousel commute, route guidance, service comfort, and funding',
-  searchTerms: ['EDSA Carousel', 'carousel bus', 'late na', 'sira', 'traffic', 'biyahe', 'Ortigas', 'North EDSA'],
+  searchTerms: [
+    'edsa carousel',
+    'edsa carouse',
+    'edsa carousel experience',
+    'edsa carousel route',
+    'edsa carousel history',
+    'edsa carousel siksikan',
+    'edsa carousel destinations',
+    'edsa carousel report',
+  ],
   observationWindow: 'Up to 30 consecutive days (Preliminary — verify exact capture dates against live TikTok threads)',
   captureDate: 'Preliminary screenshot capture (verify live thread date before final submission)',
   selectionMethod: 'Public TikTok videos with visible commuter comment threads and nested replies',
@@ -176,7 +246,7 @@ export const validationConfig = {
 
 export const advisoryDetails = {
   mainIssue: 'Route / Schedule Information',
-  competingIssue: 'Service Quality / Comfort',
+  competingIssue: 'Service Quality & Queuing',
   citedMessages: [
     {
       id: 'M008',
@@ -210,6 +280,6 @@ export const advisoryDetails = {
   kpi: {
     name: 'Route-information share among usable messages',
     formula: 'Route-information messages / All usable messages × 100',
-    target: '≥ 45.0% (+10.7 percentage points) or ≥ 50% of route-information inquiries receiving verified peer/advisory replies in the next comparable 30-day window.',
+    target: '≥ 34.0% (+10.0 percentage points from the 24.0% baseline) or ≥ 50% of route-information inquiries receiving verified peer/advisory replies in the next comparable 30-day window.',
   },
 };
