@@ -78,23 +78,41 @@ export default function EntriesSection({
             <b>{totalCount}</b> messages
           </p>
         </div>
-        <a
-          className="source-link"
-          href={selectedThread ? selectedThread.source : '#sources'}
-          target={selectedThread ? '_blank' : undefined}
-          rel={selectedThread ? 'noopener noreferrer' : undefined}
-        >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>{selectedThread ? `Open ${selectedThread.thread} video` : 'View all sources'}</span>
-        </a>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <a
+            className="source-link"
+            href="/Group1_TikTok_Commuter_Advisory_Data.xlsx"
+            download="Group1_TikTok_Commuter_Advisory_Data.xlsx"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Export Excel (.xlsx)</span>
+          </a>
+          <a
+            className="source-link"
+            href={selectedThread ? selectedThread.source : '#sources'}
+            target={selectedThread ? '_blank' : undefined}
+            rel={selectedThread ? 'noopener noreferrer' : undefined}
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>{selectedThread ? `Open ${selectedThread.thread} video` : 'View all sources'}</span>
+          </a>
+        </div>
       </div>
 
       <div className="panel">
