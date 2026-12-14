@@ -286,6 +286,12 @@ export default function NetworkSection() {
           {testedAccount && (
             <div className="network-diagnostics">
               <p className="small">
+                <b>Definitions &amp; interpretation (Ch. 10):</b> Nodes = anonymized accounts (<code>A01–A52</code>);
+                directed edges = valid replies (<code>Sender → Recipient</code>, self-loops excluded). High centrality
+                reflects structural prominence in observed replies—not proof of real-world persuasion—and cluster
+                spacing is visual, not physical distance.
+              </p>
+              <p className="small">
                 <b>Rankings:</b>{' '}
                 {topInDegLeader && `${topInDegLeader[0]} leads in-degree (${topInDegLeader[1]} distinct senders)`}
                 {topWeightedLeader &&

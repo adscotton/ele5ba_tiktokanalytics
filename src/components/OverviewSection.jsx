@@ -98,6 +98,11 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
 
   return (
     <section id="overview">
+      <div className="overview-header-meta">
+        <span className="meta-pill">Reporting: Dec 12–13, 2026 snapshot</span>
+        <span className="meta-pill">Coverage: {totalMessages}/{totalCollected} retained ({includedRate})</span>
+        <span className="meta-pill">Privacy: Anonymized IDs (RA 10173 aligned)</span>
+      </div>
       <div className="overview-board">
         <div className="metric-cluster">
           <article className="ref-metric wide">
@@ -158,6 +163,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
             <div>
               <span>Route info share</span>
               <b>{routeShare}</b>
+              <small className="metric-denom">{routeCount} / {totalMessages} msgs</small>
             </div>
           </article>
           <article className="ref-metric">

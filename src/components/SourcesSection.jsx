@@ -6,7 +6,7 @@ export default function SourcesSection() {
       <div className="section-head">
         <div>
           <h2>Source threads</h2>
-          <p>Open the five original TikTok videos used for this preliminary analysis.</p>
+          <p>Open the {threads.length} original TikTok videos used for this preliminary analysis.</p>
         </div>
         <span className="small">External links open in a new tab</span>
       </div>

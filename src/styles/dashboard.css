@@ -31,10 +31,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(45, 165, 205, 0.09), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 88% 100%, rgba(238, 76, 129, 0.06), transparent 60%),
-    linear-gradient(180deg, #0b1019 0%, #070a10 100%);
-  background-attachment: fixed;
+    linear-gradient(180deg, rgba(8, 12, 19, 0.66) 0%, rgba(7, 10, 16, 0.78) 100%),
+    url('/edsa-carousel-bg.jpg') center / cover no-repeat fixed;
   font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
   color: var(--ink);
   line-height: 1.45;
@@ -108,8 +106,6 @@ a {
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #fff;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-  padding-left: 16px;
   white-space: nowrap;
 }
 
@@ -1443,4 +1439,99 @@ th {
 
 .sentiment.mixed {
   color: #f2b84b;
+}
+
+/* ── Chapter 9 & 10 Alignment Details ────────────────────────────────────── */
+
+.overview-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.meta-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a9b8ce;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+
+.metric-denom {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.analytic-layer-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #65dbf6;
+}
+
+/* ── Translucent Frosted-Glass Surfaces ──────────────────────────────────── */
+
+:root {
+  --card: rgba(13, 19, 30, 0.62);
+  --card-hover: rgba(18, 26, 40, 0.72);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.2);
+}
+
+.topbar {
+  background: rgba(10, 15, 24, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ref-metric,
+.analytics-panel,
+.panel,
+.card,
+.source-card,
+.top-advisory-banner,
+.active-filters-bar,
+.notice {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.top-advisory-banner {
+  background: linear-gradient(90deg, rgba(56, 200, 234, 0.14) 0%, rgba(13, 19, 30, 0.66) 60%);
+}
+
+.ring-track {
+  fill: rgba(11, 16, 26, 0.52);
+}
+
+.table-toolbar {
+  background: rgba(10, 15, 24, 0.45);
+}
+
+th {
+  background: rgba(10, 15, 24, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.graph {
+  background: rgba(9, 14, 22, 0.56);
+}
+
+.partner-card,
+.mobile-msg-card {
+  background: rgba(10, 15, 24, 0.52);
+}
+
+.filter select,
+.date-window-inputs input[type='date'] {
+  background-color: rgba(12, 18, 29, 0.72);
 }

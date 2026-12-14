@@ -285,6 +285,6 @@ export const advisoryDetails = {
   kpi: {
     name: 'Route-information share among usable messages',
     formula: 'Route-information messages / All usable messages × 100',
-    target: '≥ 34.0% (+10.0 percentage points from the 24.0% baseline) or ≥ 50% of route-information inquiries receiving verified peer/advisory replies in the next comparable 30-day window.',
+    target: '≥ 34.0% (+10.0 percentage points from the 24.0% baseline) in the next comparable 30-day window, reflecting increased commuter engagement with verified route guidance.',
   },
 };

@@ -118,7 +118,8 @@ export default function ValidationAdvisorySection() {
           <div>
             <h2>Text analysis &amp; blind validation</h2>
             <p>
-              {codebookMeta.labelVersion} · {codebookMeta.classificationMethod}
+              {codebookMeta.labelVersion} · {codebookMeta.classificationMethod} · Preserves Taglish, negation &amp; emojis
+              (Ch. 9)
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -297,9 +298,11 @@ export default function ValidationAdvisorySection() {
               </table>
             </div>
             <div className="panel-pad" style={{ borderTop: '1px solid var(--line)' }}>
-              <div className="advisory" style={{ marginBottom: '10px' }}>
+              <div className="analytic-layer-tag">Prescriptive Action (Ch. 10)</div>
+              <div className="advisory" style={{ marginBottom: '10px', marginTop: '6px' }}>
                 {advisory}
               </div>
+              <div className="analytic-layer-tag" style={{ marginTop: '10px' }}>Observed Evidence</div>
               {advisoryDetails.citedMessages.map((c) => (
                 <p key={c.id} className="small" style={{ margin: '4px 0 0' }}>
                   <b>{c.id}</b> ({c.thread}, {c.author}): {c.connection}
@@ -334,14 +337,17 @@ export default function ValidationAdvisorySection() {
               <p className="small" style={{ margin: '6px 0 10px' }}>
                 {advisoryDetails.kpi.name} · <code>{advisoryDetails.kpi.formula}</code>
               </p>
-              <div className="kpi-bar-track" aria-label={`Baseline ${baselinePct}% toward 34% target`}>
-                <div className="kpi-bar-fill" style={{ width: `${Math.min(100, Number(baselinePct))}%` }} />
-                <div className="kpi-bar-target" style={{ left: '34%' }} title="Target: 34.0%" />
+              <div className="kpi-bar-track" aria-label={`Baseline ${baselinePct}% toward 34% target (0% to 50% scale)`}>
+                <div
+                  className="kpi-bar-fill"
+                  style={{ width: `${Math.min(100, (Number(baselinePct) / 50) * 100)}%` }}
+                />
+                <div className="kpi-bar-target" style={{ left: `${(34 / 50) * 100}%` }} title="Target: 34.0%" />
               </div>
               <div className="kpi-bar-labels">
                 <span>0%</span>
                 <span>Baseline: {routeCount}/{data.length} ({baselinePct}%)</span>
-                <span>Target: ≥34.0%</span>
+                <span>Target: ≥34.0% · 50% max</span>
               </div>
               <p className="small" style={{ margin: '10px 0 0' }}>
                 {advisoryDetails.kpi.target}

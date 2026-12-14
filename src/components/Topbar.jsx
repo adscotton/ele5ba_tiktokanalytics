@@ -43,17 +43,9 @@ export default function Topbar({ search, onSearchChange, onOpenNewProject }) {
 
   return (
     <nav className="topbar" aria-label="Main navigation">
-      <a className="brand" href="#overview">
-        <span className="brandmark">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M17 7a7 7 0 1 0 0 10M11 12h8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-        </span>
-        <span>COMMUTER.IQ</span>
-      </a>
-      <div className="dashboard-title">
+      <a className="dashboard-title" href="#overview">
         TikTok Commuter <span className="tik-note">♪</span>
-      </div>
+      </a>
       <div className="navlinks">
         <a href="#entries" className={activeSection === 'entries' ? 'active' : ''}>Entries</a>
         <a href="#sources" className={activeSection === 'sources' ? 'active' : ''}>Sources</a>
