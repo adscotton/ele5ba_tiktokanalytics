@@ -36,7 +36,7 @@ function computeLargestWcc(nodes, edges, excludedAccount = null) {
   return maxSize;
 }
 
-export default function NetworkSection() {
+export default function NetworkSection({ rows = data }) {
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [threadFilter, setThreadFilter] = useState('ALL');
   const [rankSort, setRankSort] = useState({ key: 'windeg', direction: 'desc' });
@@ -53,10 +53,11 @@ export default function NetworkSection() {
     graphHeight,
     positions,
     threadByNode,
+    clusterLabels,
   } = useMemo(() => {
     const ed = {};
     const nodeThread = {};
-    data.forEach((r) => {
+    rows.forEach((r) => {
       if (r.sender && !nodeThread[r.sender]) nodeThread[r.sender] = r.thread;
       if (r.recipient && !nodeThread[r.recipient]) nodeThread[r.recipient] = r.thread;
       if (r.recipient && r.sender !== r.recipient) {
@@ -75,7 +76,7 @@ export default function NetworkSection() {
       windegMap[recipient] = (windegMap[recipient] || 0) + info.weight;
     });
 
-    const nodeList = [...new Set(data.flatMap((r) => [r.sender, r.recipient]).filter(Boolean))];
+    const nodeList = [...new Set(rows.flatMap((r) => [r.sender, r.recipient]).filter(Boolean))];
     nodeList.sort((a, b) => (windegMap[b] || 0) - (windegMap[a] || 0) || (indegMap[b] || 0) - (indegMap[a] || 0));
 
     // Group nodes by thread component into a clean multi-cluster grid
@@ -87,18 +88,21 @@ export default function NetworkSection() {
     });
     const threadKeys = Object.keys(byThread).sort();
     const cols = 3;
-    const cellW = 350;
-    const cellH = 270;
+    const isLarge = nodeList.length > 80;
+    const cellW = isLarge ? 420 : 350;
+    const cellH = isLarge ? 350 : 270;
     const W = cols * cellW;
     const H = Math.max(520, Math.ceil(threadKeys.length / cols) * cellH);
     const pos = {};
+    const labels = [];
 
     threadKeys.forEach((th, tIdx) => {
       const members = byThread[th];
       const col = tIdx % cols;
       const row = Math.floor(tIdx / cols);
       const cx = col * cellW + cellW / 2;
-      const cy = row * cellH + cellH / 2 + 8;
+      const cy = row * cellH + cellH / 2 + 12;
+      labels.push({ thread: th, x: cx, y: row * cellH + 22, count: members.length });
 
       if (members.length === 1) {
         pos[members[0]] = [cx, cy];
@@ -108,11 +112,28 @@ export default function NetworkSection() {
       const hub = members[0];
       pos[hub] = [cx, cy];
       const satellites = members.slice(1);
-      const r = Math.min(108, 62 + satellites.length * 4);
-      satellites.forEach((n, i) => {
-        const angle = (2 * Math.PI * i) / satellites.length - Math.PI / 2;
-        pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-      });
+      if (satellites.length <= 14) {
+        const r = Math.min(108, 62 + satellites.length * 4);
+        satellites.forEach((n, i) => {
+          const angle = (2 * Math.PI * i) / satellites.length - Math.PI / 2;
+          pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+        });
+      } else {
+        // Multi-ring placement for large clusters (e.g. Overall 275 export)
+        const rings = satellites.length > 40 ? [16, 26, satellites.length - 42] : [14, satellites.length - 14];
+        const radii = satellites.length > 40 ? [68, 114, 158] : [76, 132];
+        let offset = 0;
+        rings.forEach((count, ringIdx) => {
+          const r = radii[ringIdx];
+          for (let i = 0; i < count; i++) {
+            const n = satellites[offset + i];
+            if (!n) break;
+            const angle = (2 * Math.PI * i) / count - Math.PI / 2 + ringIdx * 0.25;
+            pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+          }
+          offset += count;
+        });
+      }
     });
 
     const edgeList = Object.entries(ed).map(([k, info]) => {
@@ -136,8 +157,9 @@ export default function NetworkSection() {
       graphHeight: H,
       positions: pos,
       threadByNode: nodeThread,
+      clusterLabels: labels,
     };
-  }, []);
+  }, [rows]);
 
   const testedAccount = selectedAccount || (topInDegLeader ? topInDegLeader[0] : null);
   const wccAfter = useMemo(
@@ -221,6 +243,20 @@ export default function NetworkSection() {
                   <path d="M0,0 L0,6 L7,3 z" fill="#ee4c81" />
                 </marker>
               </defs>
+              {clusterLabels.map((cl) => (
+                <text
+                  key={cl.thread}
+                  x={cl.x}
+                  y={cl.y}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="700"
+                  fill="#65dbf6"
+                  opacity={threadFilter === 'ALL' || threadFilter === cl.thread ? 0.9 : 0.25}
+                >
+                  {cl.thread} ({cl.count} accounts)
+                </text>
+              ))}
               {edges.map(({ source, target, weight, messageIds, thread }) => {
                 const [x1, y1] = positions[source];
                 const [x2, y2] = positions[target];
@@ -270,12 +306,12 @@ export default function NetworkSection() {
                     <circle
                       cx={x}
                       cy={y}
-                      r="20"
+                      r={nodes.length > 80 ? '14' : '20'}
                       fill={isSelected ? '#162838' : '#111722'}
                       stroke={isSelected ? '#ee4c81' : '#38c8ea'}
                       strokeWidth={isSelected ? 3 : 2}
                     />
-                    <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f3f6fb">
+                    <text x={x} y={y + 4} textAnchor="middle" fontSize={nodes.length > 80 ? '9' : '11'} fontWeight="700" fill="#f3f6fb">
                       {node}
                     </text>
                   </g>

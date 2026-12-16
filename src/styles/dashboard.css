@@ -1480,10 +1480,10 @@ th {
 /* ── Translucent Frosted-Glass Surfaces ──────────────────────────────────── */
 
 :root {
-  --card: rgba(13, 19, 30, 0.62);
-  --card-hover: rgba(18, 26, 40, 0.72);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.2);
+  --card: rgba(11, 17, 28, 0.74);
+  --card-hover: rgba(16, 24, 38, 0.84);
+  --line: rgba(255, 255, 255, 0.13);
+  --line-strong: rgba(255, 255, 255, 0.22);
 }
 
 .topbar {
@@ -1534,4 +1534,55 @@ th {
 .filter select,
 .date-window-inputs input[type='date'] {
   background-color: rgba(12, 18, 29, 0.72);
+}
+
+.analysis-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.analysis-mode-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.analysis-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mode-tab {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c8d3e3;
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-tab:hover {
+  background: rgba(56, 200, 234, 0.12);
+  color: #fff;
+}
+
+.mode-tab.is-active {
+  background: rgba(56, 200, 234, 0.2);
+  border-color: var(--accent);
+  color: #8ee7fa;
 }

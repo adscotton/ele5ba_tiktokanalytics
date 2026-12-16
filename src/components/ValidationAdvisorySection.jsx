@@ -122,7 +122,8 @@ export default function ValidationAdvisorySection() {
               (Ch. 9)
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="pill">Top 50 Coded Sample</span>
             <button type="button" className="secondary-btn" onClick={() => setBlindMode((b) => !b)}>
               {blindMode ? 'Reveal Label Version 1' : 'Hide Label Version 1 (Blind)'}
             </button>

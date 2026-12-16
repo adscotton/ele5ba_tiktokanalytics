@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { data as allUsableData, excludedMessages, shortThemeLabels, themes, threads } from '../data/commuterData.js';
+import { allCsvExcludedCount } from '../data/allCommentsData.js';
 
 const RING_RADIUS = 69;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -51,11 +52,16 @@ function buildAreaPath(points, baselineY) {
   return `${line} L ${last.x},${baselineY} L ${first.x},${baselineY} Z`;
 }
 
-export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
+export default function OverviewSection({ rows, activeTheme, onThemeSelect, datasetScope, totalInScope }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const totalCollected = allUsableData.length + excludedMessages.length;
+  const totalCollected =
+    datasetScope === 'TOP50' ? allUsableData.length + excludedMessages.length : totalInScope + allCsvExcludedCount;
   const totalMessages = rows.length;
+  const activeThreads =
+    datasetScope === 'TOP50'
+      ? threads.filter((t) => allUsableData.some((r) => r.thread === t.thread))
+      : threads;
   const sourceThreadsCount = new Set(rows.map((r) => r.thread)).size;
   const contributorsCount = new Set(rows.map((r) => r.sender)).size;
   const interactionsCount = rows.filter((r) => r.recipient && r.sender !== r.recipient).length;
@@ -76,15 +82,15 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const topThemeShort = topThemeEntry ? shortThemeLabels[topThemeEntry[0]] || topThemeEntry[0] : '—';
   const topThemeRatio = topThemeEntry && totalMessages ? topThemeEntry[1] / totalMessages : 0;
 
-  const threadCounts = threads.map((t) => rows.filter((r) => r.thread === t.thread).length);
-  const positiveCounts = threads.map(
+  const threadCounts = activeThreads.map((t) => rows.filter((r) => r.thread === t.thread).length);
+  const positiveCounts = activeThreads.map(
     (t) => rows.filter((r) => r.thread === t.thread && r.sentiment === 'positive').length
   );
   const chartMax = Math.max(1, ...threadCounts);
   const baselineY = 186;
   const topY = 34;
 
-  const stepX = threads.length > 1 ? (648 - 68) / (threads.length - 1) : 0;
+  const stepX = activeThreads.length > 1 ? (648 - 68) / (activeThreads.length - 1) : 0;
   const msgPoints = threadCounts.map((v, i) => ({
     x: 68 + i * stepX,
     y: baselineY - (v / chartMax) * (baselineY - topY),
@@ -99,7 +105,9 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   return (
     <section id="overview">
       <div className="overview-header-meta">
-        <span className="meta-pill">Reporting: Dec 12–13, 2026 snapshot</span>
+        <span className="meta-pill">
+          {datasetScope === 'ALL_CSV' ? 'Full CSV Export (T01–T05, T07–T09)' : 'Long Test 4 Top 50 Sample'}
+        </span>
         <span className="meta-pill">Coverage: {totalMessages}/{totalCollected} retained ({includedRate})</span>
         <span className="meta-pill">Privacy: Anonymized IDs (RA 10173 aligned)</span>
       </div>
@@ -187,8 +195,8 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
             label="Accounts"
             value={contributorsCount}
             subLabel="Seed accounts"
-            subValue={threads.length}
-            ratio={Math.min(1, threads.length / Math.max(1, contributorsCount))}
+            subValue={activeThreads.length}
+            ratio={Math.min(1, activeThreads.length / Math.max(1, contributorsCount))}
           />
           <span className="flow-arrow">→</span>
           <RingGauge
@@ -223,9 +231,9 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
             </span>
           </div>
           <div className="timeline-wrap">
-            {hoveredIdx !== null && (
+            {hoveredIdx !== null && activeThreads[hoveredIdx] && (
               <div className="timeline-tooltip">
-                <b>{threads[hoveredIdx].thread}</b>
+                <b>{activeThreads[hoveredIdx].thread}</b>
                 <span className="dot-cyan">● {threadCounts[hoveredIdx]} messages</span>
                 <span className="dot-pink">● {positiveCounts[hoveredIdx]} positive</span>
               </div>
@@ -266,7 +274,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
               <path className="line-a" d={buildSmoothPath(msgPoints)} />
               <path className="line-b" d={buildSmoothPath(posPoints)} />
 
-              {threads.map((t, i) => {
+              {activeThreads.map((t, i) => {
                 const mp = msgPoints[i];
                 const pp = posPoints[i];
                 const isHover = hoveredIdx === i;

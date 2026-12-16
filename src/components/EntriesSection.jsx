@@ -9,11 +9,16 @@ const SORTABLE_COLUMNS = [
   { key: 'recipient', label: 'Recipient', className: 'hide-mobile' },
   { key: 'theme', label: 'Theme' },
   { key: 'sentiment', label: 'Sentiment' },
+  { key: 'diggs', label: 'Likes', className: 'hide-mobile' },
 ];
 
 export default function EntriesSection({
   rows,
   totalCount,
+  datasetScope,
+  onDatasetScopeChange,
+  top50Count,
+  allCsvCount,
   threadFilter,
   themeFilter,
   sentimentFilter,
@@ -50,6 +55,9 @@ export default function EntriesSection({
         if (aMissing) return 1;
         if (bMissing) return -1;
         return a.date.localeCompare(b.date) * dir;
+      }
+      if (sortConfig.key === 'diggs') {
+        return ((a.diggs || 0) - (b.diggs || 0)) * dir;
       }
       const va = String(a[sortConfig.key] || '');
       const vb = String(b[sortConfig.key] || '');
@@ -119,6 +127,18 @@ export default function EntriesSection({
           <div className="table-toolbar">
             <div className="filters">
               <div className="filter">
+                <label htmlFor="datasetScope">Dataset scope</label>
+                <select
+                  id="datasetScope"
+                  value={datasetScope}
+                  onChange={(e) => onDatasetScopeChange(e.target.value)}
+                >
+                  <option value="TOP50">Top {top50Count} (Long Test 4 Sample)</option>
+                  <option value="WINDOW_30">30-Day Window (Nov 17 – Dec 16)</option>
+                  <option value="ALL_CSV">All CSV Comments ({allCsvCount} total)</option>
+                </select>
+              </div>
+              <div className="filter">
                 <label htmlFor="thread">Thread</label>
                 <select id="thread" value={threadFilter} onChange={(e) => onThreadChange(e.target.value)}>
                   <option value="ALL">All threads</option>
@@ -158,6 +178,7 @@ export default function EntriesSection({
                   onChange={(e) => onWindowPresetChange(e.target.value)}
                 >
                   <option value="ALL">All dates (Full capture)</option>
+                  <option value="LATEST_30">30-day: Nov 17 – Dec 16, 2026</option>
                   <option value="LAST_30">30-day: Nov 14 – Dec 13, 2026</option>
                   <option value="NOV_2026">30-day: Oct 15 – Nov 13, 2026</option>
                   <option value="JUN_2025">30-day: Jun 1 – Jun 30, 2025</option>
@@ -230,7 +251,7 @@ export default function EntriesSection({
               <tbody>
                 {sortedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
+                    <td colSpan={10} style={{ textAlign: 'center', color: 'var(--muted)', padding: '28px' }}>
                       No messages match the current filters.{' '}
                       <button type="button" className="filter-clear-all" onClick={onResetFilters}>
                         Reset filters
@@ -251,6 +272,7 @@ export default function EntriesSection({
                       <td>
                         <span className={`sentiment ${r.sentiment}`}>{r.sentiment}</span>
                       </td>
+                      <td className="hide-mobile">{r.diggs ?? '—'}</td>
                       <td>
                         <a
                           className="table-source"
