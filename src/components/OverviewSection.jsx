@@ -30,27 +30,6 @@ function RingGauge({ label, value, subLabel, subValue, ratio }) {
   );
 }
 
-function buildSmoothPath(points) {
-  if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x},${points[0].y}`;
-  let d = `M ${points[0].x},${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const cx = (p0.x + p1.x) / 2;
-    d += ` C ${cx},${p0.y} ${cx},${p1.y} ${p1.x},${p1.y}`;
-  }
-  return d;
-}
-
-function buildAreaPath(points, baselineY) {
-  if (points.length === 0) return '';
-  const line = buildSmoothPath(points);
-  const last = points[points.length - 1];
-  const first = points[0];
-  return `${line} L ${last.x},${baselineY} L ${first.x},${baselineY} Z`;
-}
-
 export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -59,7 +38,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
   const sourceThreadsCount = new Set(rows.map((r) => r.thread)).size;
   const contributorsCount = new Set(rows.map((r) => r.sender)).size;
   const interactionsCount = rows.filter((r) => r.recipient && r.sender !== r.recipient).length;
-  const routeCount = rows.filter((r) => r.theme === 'Route / Schedule Information').length;
+  const routeCount = rows.filter((r) => r.theme === 'Travel information').length;
   const routeShare = totalMessages ? `${Math.round((routeCount / totalMessages) * 1000) / 10}%` : '0%';
   const includedRate = totalCollected ? `${Math.round((totalMessages / totalCollected) * 1000) / 10}%` : '0%';
   const edgeCoverage = totalMessages ? `${Math.round((interactionsCount / totalMessages) * 100)}%` : '0%';
@@ -81,25 +60,11 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
     (t) => rows.filter((r) => r.thread === t.thread && r.sentiment === 'positive').length
   );
   const chartMax = Math.max(1, ...threadCounts);
-  const baselineY = 186;
-  const topY = 34;
-
-  const stepX = threads.length > 1 ? (648 - 68) / (threads.length - 1) : 0;
-  const msgPoints = threadCounts.map((v, i) => ({
-    x: 68 + i * stepX,
-    y: baselineY - (v / chartMax) * (baselineY - topY),
-    value: v,
-  }));
-  const posPoints = positiveCounts.map((v, i) => ({
-    x: 68 + i * stepX,
-    y: baselineY - (v / chartMax) * (baselineY - topY),
-    value: v,
-  }));
 
   return (
     <section id="overview">
       <div className="overview-header-meta">
-        <span className="meta-pill">Reporting: Dec 12–13, 2026 snapshot</span>
+        <span className="meta-pill">Reporting: Nov 17 – Dec 16, 2026 · dates estimated</span>
         <span className="meta-pill">Coverage: {totalMessages}/{totalCollected} retained ({includedRate})</span>
         <span className="meta-pill">Privacy: Anonymized IDs (RA 10173 aligned)</span>
       </div>
@@ -115,12 +80,6 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
               <b>{totalMessages}</b>
             </div>
             <svg className="metric-sparkline" viewBox="0 0 70 30" aria-hidden="true">
-              <defs>
-                <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38c8ea" stopOpacity="0.4" />
-                  <stop offset="100%" stopColor="#38c8ea" stopOpacity="0" />
-                </linearGradient>
-              </defs>
               {(() => {
                 const maxSpark = Math.max(1, ...threadCounts);
                 const pts = threadCounts.map((v, i) => {
@@ -129,19 +88,15 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
                   return `${sx.toFixed(1)},${sy.toFixed(1)}`;
                 });
                 const lineStr = `M ${pts.join(' L ')}`;
-                const areaStr = `${lineStr} L 68,28 L 2,28 Z`;
                 return (
-                  <>
-                    <path d={areaStr} fill="url(#sparkFill)" />
-                    <path
-                      d={lineStr}
-                      fill="none"
-                      stroke="#43d0f2"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </>
+                  <path
+                    d={lineStr}
+                    fill="none"
+                    stroke="#8e95a2"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 );
               })()}
             </svg>
@@ -161,7 +116,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
           </article>
           <article className="ref-metric">
             <div>
-              <span>Route info share</span>
+              <span>Travel info share</span>
               <b>{routeShare}</b>
               <small className="metric-denom">{routeCount} / {totalMessages} msgs</small>
             </div>
@@ -169,7 +124,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
           <article className="ref-metric">
             <div>
               <span>Active themes</span>
-              <b>{Object.keys(themes).length}</b>
+              <b>{Object.keys(themeCounts).length}</b>
             </div>
           </article>
         </div>
@@ -201,7 +156,7 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
           <span className="flow-arrow">→</span>
           <RingGauge
             label="Themes"
-            value={Object.keys(themes).length}
+            value={Object.keys(themeCounts).length}
             subLabel="Top signal"
             subValue={topThemeShort}
             ratio={topThemeRatio}
@@ -211,18 +166,23 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
 
       <div className="chart-row">
         <article className="analytics-panel">
-          <h2>Thread activity insights</h2>
-          <div className="legend">
-            <span>
-              <i className="cyan" />
-              Messages
-            </span>
-            <span>
-              <i className="pink" />
-              Positive sentiment
-            </span>
+          <div className="panel-head-inline">
+            <div>
+              <h2>Thread activity comparison</h2>
+              <p>Total coded messages vs. positive sentiment across discrete source threads</p>
+            </div>
+            <div className="legend">
+              <span>
+                <i className="cyan" />
+                Messages
+              </span>
+              <span>
+                <i className="pink" />
+                Positive
+              </span>
+            </div>
           </div>
-          <div className="timeline-wrap">
+          <div className="grouped-bars-wrap" onMouseLeave={() => setHoveredIdx(null)}>
             {hoveredIdx !== null && (
               <div className="timeline-tooltip">
                 <b>{threads[hoveredIdx].thread}</b>
@@ -230,86 +190,38 @@ export default function OverviewSection({ rows, activeTheme, onThemeSelect }) {
                 <span className="dot-pink">● {positiveCounts[hoveredIdx]} positive</span>
               </div>
             )}
-            <svg
-              className="timeline-svg"
-              viewBox="0 0 700 220"
-              role="img"
-              aria-label="Messages and positive sentiment by source thread"
-              onMouseLeave={() => setHoveredIdx(null)}
-            >
-              <defs>
-                <linearGradient id="cyanAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38c8ea" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="#38c8ea" stopOpacity="0.0" />
-                </linearGradient>
-                <linearGradient id="pinkAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ee4c81" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="#ee4c81" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {[34, 72, 110, 148, 186].map((y, idx) => {
-                const tickVal = Math.round(((186 - y) / (186 - 34)) * chartMax);
-                return (
-                  <g key={y}>
-                    <line className="gridline" x1="40" y1={y} x2="675" y2={y} />
-                    <text x="32" y={y + 3} textAnchor="end" className="y-tick">
-                      {idx === 4 ? 0 : tickVal}
-                    </text>
-                  </g>
-                );
-              })}
-
-              <path d={buildAreaPath(msgPoints, baselineY)} fill="url(#cyanAreaGrad)" />
-              <path d={buildAreaPath(posPoints, baselineY)} fill="url(#pinkAreaGrad)" />
-
-              <path className="line-a" d={buildSmoothPath(msgPoints)} />
-              <path className="line-b" d={buildSmoothPath(posPoints)} />
-
+            <div className="grouped-bars" role="img" aria-label="Grouped bar chart of messages and positive sentiment by source thread">
               {threads.map((t, i) => {
-                const mp = msgPoints[i];
-                const pp = posPoints[i];
-                const isHover = hoveredIdx === i;
+                const msgVal = threadCounts[i];
+                const posVal = positiveCounts[i];
+                const msgH = msgVal > 0 ? Math.max(24, Math.round((msgVal / chartMax) * 168)) : 22;
+                const posH = posVal > 0 ? Math.max(24, Math.round((posVal / chartMax) * 168)) : 22;
                 return (
-                  <g
+                  <div
                     key={t.thread}
+                    className={`grouped-col${hoveredIdx === i ? ' is-hovered' : ''}`}
                     onMouseEnter={() => setHoveredIdx(i)}
-                    style={{ cursor: 'pointer' }}
+                    title={`${t.thread} (${t.topic}): ${msgVal} messages, ${posVal} positive`}
                   >
-                    <rect x={mp.x - 45} y={16} width={90} height={196} fill="transparent" />
-                    {isHover && (
-                      <line
-                        x1={mp.x}
-                        y1={topY}
-                        x2={mp.x}
-                        y2={baselineY}
-                        stroke="rgba(255,255,255,0.14)"
-                        strokeDasharray="4 4"
-                      />
-                    )}
-                    <circle
-                      cx={mp.x}
-                      cy={mp.y}
-                      r={isHover ? 6.5 : 5}
-                      fill="#40cef0"
-                      stroke="#111722"
-                      strokeWidth="2.5"
-                    />
-                    <circle
-                      cx={pp.x}
-                      cy={pp.y}
-                      r={isHover ? 6.5 : 5}
-                      fill="#f04c82"
-                      stroke="#111722"
-                      strokeWidth="2.5"
-                    />
-                    <text x={mp.x} y={210} textAnchor="middle">
-                      {t.thread}
-                    </text>
-                  </g>
+                    <div className="grouped-pair">
+                      <div
+                        className={`g-bar g-bar-cyan${msgVal === 0 ? ' is-zero' : ''}`}
+                        style={{ '--h': `${msgH}px` }}
+                      >
+                        <b>{msgVal}</b>
+                      </div>
+                      <div
+                        className={`g-bar g-bar-pink${posVal === 0 ? ' is-zero' : ''}`}
+                        style={{ '--h': `${posH}px` }}
+                      >
+                        <b>{posVal}</b>
+                      </div>
+                    </div>
+                    <span className="grouped-label">{t.thread}</span>
+                  </div>
                 );
               })}
-            </svg>
+            </div>
           </div>
         </article>
 

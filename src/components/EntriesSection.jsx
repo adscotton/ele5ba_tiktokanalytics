@@ -81,8 +81,8 @@ export default function EntriesSection({
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <a
             className="source-link"
-            href="/Group1_TikTok_Commuter_Advisory_Data.xlsx"
-            download="Group1_TikTok_Commuter_Advisory_Data.xlsx"
+            href="/Carousel.xlsx"
+            download="Carousel.xlsx"
           >
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -158,9 +158,7 @@ export default function EntriesSection({
                   onChange={(e) => onWindowPresetChange(e.target.value)}
                 >
                   <option value="ALL">All dates (Full capture)</option>
-                  <option value="LAST_30">30-day: Nov 14 – Dec 13, 2026</option>
-                  <option value="NOV_2026">30-day: Oct 15 – Nov 13, 2026</option>
-                  <option value="JUN_2025">30-day: Jun 1 – Jun 30, 2025</option>
+                  <option value="LAST_30">30-day: Nov 17 – Dec 16, 2026</option>
                   <option value="CUSTOM">Custom ≤30-day window…</option>
                 </select>
               </div>

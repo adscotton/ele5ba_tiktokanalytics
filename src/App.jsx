@@ -6,12 +6,9 @@ import EntriesSection from './components/EntriesSection.jsx';
 import SourcesSection from './components/SourcesSection.jsx';
 import NetworkSection from './components/NetworkSection.jsx';
 import ValidationAdvisorySection from './components/ValidationAdvisorySection.jsx';
-import ProjectDialog from './components/ProjectDialog.jsx';
 
 const WINDOW_PRESETS = {
-  LAST_30: { start: '2026-11-14', end: '2026-12-13' },
-  NOV_2026: { start: '2026-10-15', end: '2026-11-13' },
-  JUN_2025: { start: '2025-06-01', end: '2025-06-30' },
+  LAST_30: { start: '2026-11-17', end: '2026-12-16' },
 };
 
 export default function App() {
@@ -20,9 +17,8 @@ export default function App() {
   const [themeFilter, setThemeFilter] = useState('ALL');
   const [sentimentFilter, setSentimentFilter] = useState('ALL');
   const [windowPreset, setWindowPreset] = useState('ALL');
-  const [customStart, setCustomStart] = useState('2026-11-14');
-  const [customEnd, setCustomEnd] = useState('2026-12-13');
-  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [customStart, setCustomStart] = useState('2026-11-17');
+  const [customEnd, setCustomEnd] = useState('2026-12-16');
 
   const activeRange = useMemo(() => {
     if (windowPreset === 'ALL') return null;
@@ -73,7 +69,6 @@ export default function App() {
       <Topbar
         search={search}
         onSearchChange={setSearch}
-        onOpenNewProject={() => setProjectDialogOpen(true)}
       />
       <main>
         {activeFilterChips.length > 0 && (
@@ -94,7 +89,7 @@ export default function App() {
           <div className="top-advisory-head">
             <div className="top-advisory-title">
               <span className="pill">Key Advisory · Group 1</span>
-              <span className="small">Evidence-led recommendation (M001–M012, M017, M019, M023, M033)</span>
+              <span className="small">Evidence-led recommendation (M083, M087)</span>
             </div>
             <a className="table-source" href="#advisory">
               Full evidence &amp; KPI ↓
@@ -124,7 +119,6 @@ export default function App() {
         <NetworkSection />
         <ValidationAdvisorySection />
       </main>
-      <ProjectDialog open={projectDialogOpen} onClose={() => setProjectDialogOpen(false)} />
     </>
   );
 }

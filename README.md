@@ -1,73 +1,19 @@
-# Group 1 — TikTok Commuter Advisory Dashboard
+# EDSA Carousel • TikTok study
 
-Interactive React + Vite analytics dashboard for **Long Test 4 — The Commuter Advisory Case** (**Group 1 | TikTok**), analyzing public commuter conversations around the **EDSA Carousel**.
+Run `npm ci` and `npm run dev`. Use public/Carousel.xlsx for submission. The older Group1 workbook and Group3 design package are historical. The dashboard summarizes a fixed snapshot. The dashboard and workbook use the submitted worksheet. Independent review remains unverified. The team must confirm platform assignment, actual capture dates, search terms and names before submission.
 
-## Features
+## Recording guide • 7 minutes
 
-- **Key Advisory Banner:** Evidence-led 3-sentence commuter advisory pinned at the top of the dashboard, linking directly to supporting message IDs (`M001–M012`, `M017`, `M019`, `M023`, `M033`) and the full advisory section.
-- **Overview Board:** Live KPI cluster (`Total coded messages`, `Source threads`, `Contributors`, `Route info share`, `Active themes`), SVG progress ring gauges, smooth cubic-Bézier **Thread activity insights** chart (`T01–T07`), and clickable **Your most active themes** column chart.
-- **Message Entries Explorer:** Searchable, sortable table with filters for **Thread**, **Theme**, **Sentiment**, and **Observation window (≤ 30 days)** (presets + custom date range validator), plus responsive mobile cards.
-- **Source Threads:** Direct links to the 7 public TikTok seed videos (`T01–T07`) with capture metadata.
-- **Interaction Network:** Directed, weighted sender → recipient graph arranged in per-thread clusters, with thread-cluster filtering, click-to-highlight connections, traceable edge `Message IDs`, sortable `In-degree` / `Weighted` ranking table, and live **WCC Connector Test**.
-- **Text Analysis & Blind Validation:** Volume vs. distinct-author breadth and sentiment breakdown for the 5 themes (`Route / Schedule Information`, `Service Quality & Queuing`, `Campaigns / Public Advocacy`, `Fare / Payment`, `Other`), codebook rules, context-dependent citations, and an interactive **10-message blind validation** workbench (persisted to `localStorage`) that computes the **2×2 confusion matrix, Precision, Recall, and F1-Score**.
-- **Advisory, Partner Accounts & KPI:** Thread-level issue comparison, partner account roles (`A01`, `A03`), pre-publication verification steps, limitations, and follow-up KPI progress bar (`24.0%` baseline → `≥ 34.0%` target).
+Assign each member a speaking segment and have each describe their own contribution. Split segments if needed.
 
-## Dataset Summary
+- 0:00–0:45 Introduce full names, confirmed group number, platform and the decision about which commuter question to address.
+- 0:45–1:45 Show the source log, explain relative dates and exclusions, filter Entries to T10, inspect M087 and M088, then clear the filter.
+- 1:45–2:45 Compare 14 travel authors with 13 public-response authors and five cost authors. Explain M077 sarcasm and M083 emojis.
+- 2:45–3:45 Show the matrix. Explain M085 and report 60% precision, 50% recall and 54.55% F1. Describe who reviewed the sample accurately.
+- 3:45–5:00 Select A53 on the network and trace M057–M059. Explain 24 unique senders and 24 interactions. The largest component drops from 27 to three because A56 keeps two replies.
+- 5:00–6:15 Compare travel with cost by thread. Trace A82 and A86 to the two partner accounts. Read the advisory and explain the operator checks.
+- 6:15–7:00 Show the two responses among 14 travel messages, the 30% goal, and why one dominant thread limits generalization. Group leader submits prototype, workbook and video together.
 
-- **Usable messages:** 50 (`M001–M052`, excluding `M015` and `M026` as emoji-only)
-- **Excluded messages:** 6 emoji-only comments (`M015`, `M026`, `M053–M056`)
-- **Source threads:** 7 (`T01–T07`)
-- **Companion workbook:** `Group3_TikTok_Commuter_Advisory_FigmaMake_Package/data/Group3_TikTok_Commuter_Advisory_Data.xlsx`
+## Regeneration
 
-## Getting Started
-
-### Prerequisites
-- Node.js 18+ (tested with Node v22.15.0)
-- npm
-
-### Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-On Windows PowerShell (if script execution policy blocks `npm.ps1`), use `npm.cmd`:
-
-```powershell
-npm.cmd install
-npm.cmd run dev
-```
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-## Project Structure
-
-```text
-├── index.html
-├── package.json
-├── vite.config.js
-├── src/
-│   ├── App.jsx
-│   ├── main.jsx
-│   ├── data/
-│   │   └── commuterData.js
-│   ├── styles/
-│   │   └── dashboard.css
-│   └── components/
-│       ├── Topbar.jsx
-│       ├── OverviewSection.jsx
-│       ├── EntriesSection.jsx
-│       ├── SourcesSection.jsx
-│       ├── NetworkSection.jsx
-│       ├── ValidationAdvisorySection.jsx
-│       └── ProjectDialog.jsx
-└── Group3_TikTok_Commuter_Advisory_FigmaMake_Package/
-    ├── data/Group3_TikTok_Commuter_Advisory_Data.xlsx
-    ├── dashboard/Group3_TikTok_Commuter_Advisory_Dashboard.html
-    └── source_materials/
-```
+The dashboard uses src/data/commuterData.js and src/data/results.js. Run build-study.mjs with Node 24 and @oai/artifact-tool available to regenerate Carousel.xlsx from the saved decisions. Back up completed review answers first. Update narrative figures if the sample changes.

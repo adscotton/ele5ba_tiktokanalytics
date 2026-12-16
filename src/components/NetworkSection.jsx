@@ -86,9 +86,9 @@ export default function NetworkSection() {
       byThread[th].push(n);
     });
     const threadKeys = Object.keys(byThread).sort();
-    const cols = 3;
-    const cellW = 350;
-    const cellH = 270;
+    const cols = 2;
+    const cellW = 410;
+    const cellH = 410;
     const W = cols * cellW;
     const H = Math.max(520, Math.ceil(threadKeys.length / cols) * cellH);
     const pos = {};
@@ -108,11 +108,25 @@ export default function NetworkSection() {
       const hub = members[0];
       pos[hub] = [cx, cy];
       const satellites = members.slice(1);
-      const r = Math.min(108, 62 + satellites.length * 4);
-      satellites.forEach((n, i) => {
-        const angle = (2 * Math.PI * i) / satellites.length - Math.PI / 2;
-        pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-      });
+      if (satellites.length > 14) {
+        const innerCount = Math.floor(satellites.length / 2);
+        const outerCount = satellites.length - innerCount;
+        satellites.forEach((n, i) => {
+          const isInner = i < innerCount;
+          const idx = isInner ? i : i - innerCount;
+          const total = isInner ? innerCount : outerCount;
+          const r = isInner ? 108 : 178;
+          const offset = isInner ? -Math.PI / 2 : -Math.PI / 2 + Math.PI / total;
+          const angle = (2 * Math.PI * idx) / total + offset;
+          pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+        });
+      } else {
+        const r = Math.min(165, 70 + satellites.length * 8);
+        satellites.forEach((n, i) => {
+          const angle = (2 * Math.PI * i) / satellites.length - Math.PI / 2;
+          pos[n] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+        });
+      }
     });
 
     const edgeList = Object.entries(ed).map(([k, info]) => {
@@ -215,15 +229,23 @@ export default function NetworkSection() {
             <svg viewBox={`0 0 ${graphWidth} ${graphHeight}`} width="100%" height={graphHeight} xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                  <path d="M0,0 L0,6 L7,3 z" fill="#38c8ea" />
+                  <path d="M0,0 L0,6 L7,3 z" fill="#5b6270" />
                 </marker>
                 <marker id="arrow-active" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                  <path d="M0,0 L0,6 L7,3 z" fill="#ee4c81" />
+                  <path d="M0,0 L0,6 L7,3 z" fill="#eef0f3" />
                 </marker>
               </defs>
               {edges.map(({ source, target, weight, messageIds, thread }) => {
-                const [x1, y1] = positions[source];
-                const [x2, y2] = positions[target];
+                const [rawX1, rawY1] = positions[source];
+                const [rawX2, rawY2] = positions[target];
+                const dx = rawX2 - rawX1;
+                const dy = rawY2 - rawY1;
+                const dist = Math.hypot(dx, dy) || 1;
+                const nodeR = 20;
+                const x1 = rawX1 + (dx / dist) * (nodeR + 2);
+                const y1 = rawY1 + (dy / dist) * (nodeR + 2);
+                const x2 = rawX2 - (dx / dist) * (nodeR + 4);
+                const y2 = rawY2 - (dy / dist) * (nodeR + 4);
                 const isConnected = selectedAccount === source || selectedAccount === target;
                 const matchesThread = threadFilter === 'ALL' || thread === threadFilter;
                 const dimmed = !matchesThread || (selectedAccount && !isConnected);
@@ -236,8 +258,8 @@ export default function NetworkSection() {
                       y1={y1}
                       x2={x2}
                       y2={y2}
-                      stroke={isConnected ? '#ee4c81' : '#266d87'}
-                      strokeWidth={isConnected ? 2 + weight : 1 + weight}
+                      stroke={isConnected ? '#eef0f3' : '#4a515e'}
+                      strokeWidth={isConnected ? 1.8 + weight : 1 + weight}
                       markerEnd={isConnected ? 'url(#arrow-active)' : 'url(#arrow)'}
                     />
                     {showWeight && (
@@ -271,9 +293,9 @@ export default function NetworkSection() {
                       cx={x}
                       cy={y}
                       r="20"
-                      fill={isSelected ? '#162838' : '#111722'}
-                      stroke={isSelected ? '#ee4c81' : '#38c8ea'}
-                      strokeWidth={isSelected ? 3 : 2}
+                      fill={isSelected ? '#262b36' : '#15181d'}
+                      stroke={isSelected ? '#eef0f3' : '#6b7280'}
+                      strokeWidth={isSelected ? 2.5 : 1.5}
                     />
                     <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f3f6fb">
                       {node}
@@ -286,7 +308,7 @@ export default function NetworkSection() {
           {testedAccount && (
             <div className="network-diagnostics">
               <p className="small">
-                <b>Definitions &amp; interpretation (Ch. 10):</b> Nodes = anonymized accounts (<code>A01–A52</code>);
+                <b>Definitions &amp; interpretation (Ch. 10):</b> Nodes = anonymized accounts (<code>{nodes.length} nodes</code>);
                 directed edges = valid replies (<code>Sender → Recipient</code>, self-loops excluded). High centrality
                 reflects structural prominence in observed replies—not proof of real-world persuasion—and cluster
                 spacing is visual, not physical distance.
@@ -297,7 +319,7 @@ export default function NetworkSection() {
                 {topWeightedLeader &&
                   ` and ${topWeightedLeader[0]} leads weighted in-degree (${topWeightedLeader[1]} incoming interactions)`}
                 . {topInDegLeader?.[0] === topWeightedLeader?.[0]
-                  ? `${topInDegLeader?.[0]} receives broad star replies in T07 (M040–M052), followed by A05 (11/11 in T05), while A01 (6/6 in T01) and A03 (4/5 in T03) anchor commuter route and experience threads.`
+                  ? 'A53 attracts many different commenters. A56 receives two replies on funding (M058 and M059).'
                   : 'Compare broad reach vs. repeated replies.'}
               </p>
               <p className="small">
@@ -305,7 +327,7 @@ export default function NetworkSection() {
                 removing {testedAccount} = <b>{wccAfter}</b> nodes.{' '}
                 {wccAfter === wccBefore
                   ? 'Component size is unchanged—independent thread components remain intact, so this account is not a cross-thread bridge.'
-                  : `Removing ${testedAccount} shrinks the largest WCC from ${wccBefore} to ${wccAfter} nodes (isolating its thread replies while T01 M001–M012 and T05 M027–M037 remain 12-node components), confirming threads are disconnected and an advisory must be seeded across multiple hubs (e.g., A01 and A03).`}
+                  : 'Removing a hub can separate its replies. Without A53, M057 and M060 lose their target, while M058 and M059 still connect to A56.'}
               </p>
               {selectedAccount && connectedEdges.length > 0 && (
                 <p className="small">
