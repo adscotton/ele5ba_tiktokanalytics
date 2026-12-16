@@ -1,376 +1,236 @@
-import { useMemo, useState } from 'react';
+import { advisory, method, themes } from '../data/commuterData.js';
 import {
-  advisory,
-  advisoryDetails,
-  codebookMeta,
-  data,
-  excludedMessages,
-  scopeMetadata,
-  themes,
-  threads,
-  validationConfig,
-} from '../data/commuterData.js';
+  comparison,
+  decisions as answers,
+  explanation,
+  notes,
+  review,
+  selection,
+  totals,
+} from '../data/results.js';
 
-const STORAGE_KEY = 'tiktok_blind_validation_v1';
+function DataTable({ columns, rows }) {
+  return (
+    <div className="tablewrap compact-tablewrap">
+      <table>
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((v, i) => (
+                <td key={i} className={i === 0 ? 'id-cell' : undefined}>
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function ValidationAdvisorySection() {
-  const [blindMode, setBlindMode] = useState(true);
-  const [validatorChoices, setValidatorChoices] = useState(() => {
-    const defaults = Object.fromEntries(validationConfig.sampleIds.map((id) => [id, null]));
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
-    } catch {
-      return defaults;
-    }
-  });
-
-  const themeSummary = useMemo(() => {
-    return Object.keys(themes).map((themeName) => {
-      const subset = data.filter((r) => r.theme === themeName);
-      const authors = new Set(subset.map((r) => r.sender)).size;
-      return {
-        theme: themeName,
-        messages: subset.length,
-        authors,
-        positive: subset.filter((r) => r.sentiment === 'positive').length,
-        neutral: subset.filter((r) => r.sentiment === 'neutral').length,
-        negative: subset.filter((r) => r.sentiment === 'negative').length,
-        mixed: subset.filter((r) => r.sentiment === 'mixed').length,
-      };
-    });
-  }, []);
-
-  const threadComparison = useMemo(() => {
-    const issues = [advisoryDetails.mainIssue, advisoryDetails.competingIssue];
-    return threads.map((t) => {
-      const row = { thread: t.thread };
-      issues.forEach((issue) => {
-        const subset = data.filter((r) => r.thread === t.thread && r.theme === issue);
-        row[issue] = {
-          messages: subset.length,
-          authors: new Set(subset.map((r) => r.sender)).size,
-        };
-      });
-      return row;
-    });
-  }, []);
-
-  const validationSample = useMemo(() => {
-    const byId = Object.fromEntries(data.map((r) => [r.id, r]));
-    return validationConfig.sampleIds.map((id) => byId[id]).filter(Boolean);
-  }, []);
-
-  const metrics = useMemo(() => {
-    let tp = 0;
-    let fp = 0;
-    let fn = 0;
-    let tn = 0;
-    let completed = 0;
-    validationSample.forEach((m) => {
-      const valYes = validatorChoices[m.id];
-      if (valYes === null) return;
-      completed += 1;
-      const modelYes = m.theme === validationConfig.targetTheme;
-      if (modelYes && valYes) tp += 1;
-      else if (modelYes && !valYes) fp += 1;
-      else if (!modelYes && valYes) fn += 1;
-      else tn += 1;
-    });
-    const precision = tp + fp > 0 ? tp / (tp + fp) : null;
-    const recall = tp + fn > 0 ? tp / (tp + fn) : null;
-    const f1 =
-      precision !== null && recall !== null && precision + recall > 0
-        ? (2 * precision * recall) / (precision + recall)
-        : null;
-    return { tp, fp, fn, tn, completed, precision, recall, f1 };
-  }, [validationSample, validatorChoices]);
-
-  const routeCount = data.filter((r) => r.theme === advisoryDetails.mainIssue).length;
-  const baselinePct = data.length ? ((routeCount / data.length) * 100).toFixed(1) : '0.0';
-
-  const setChoice = (id, value) => {
-    setValidatorChoices((prev) => {
-      const next = { ...prev, [id]: value };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore storage quota errors
-      }
-      return next;
-    });
-  };
-
-  const resetValidation = () => {
-    const defaults = Object.fromEntries(validationConfig.sampleIds.map((id) => [id, null]));
-    setValidatorChoices(defaults);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  };
+  const count = (v, h) =>
+    review.filter((r) => (r.theme === 'Travel information') === v && answers[r.id] === h).length;
+  const tp = count(true, 'Yes');
+  const fp = count(true, 'No');
+  const fn = count(false, 'Yes');
+  const tn = count(false, 'No');
+  const totalReviewed = tp + fp + fn + tn;
+  const ratio = (n, d) => (d ? `${((100 * n) / d).toFixed(2)}%` : 'Undefined');
+  const done = totalReviewed === 10;
 
   return (
     <>
       <section className="section" id="validation">
         <div className="section-head">
           <div>
-            <h2>Text analysis &amp; blind validation</h2>
-            <p>
-              {codebookMeta.labelVersion} · {codebookMeta.classificationMethod} · Preserves Taglish, negation &amp; emojis
-              (Ch. 9)
-            </p>
+            <h2>Text analysis &amp; worksheet validation</h2>
+            <p>Full-sample theme distribution (Manual v1) and 10-message review scoring.</p>
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="pill">Top 50 Coded Sample</span>
-            <button type="button" className="secondary-btn" onClick={() => setBlindMode((b) => !b)}>
-              {blindMode ? 'Reveal Label Version 1' : 'Hide Label Version 1 (Blind)'}
-            </button>
-            <button type="button" className="secondary-btn" onClick={resetValidation}>
-              Reset Marks
-            </button>
-          </div>
+          <span className="meta-pill">Worksheet review · {totalReviewed}/10</span>
         </div>
 
-        <div className="two">
-          <div className="panel">
-            <div className="panel-pad">
-              <h3 style={{ margin: '0 0 4px', fontSize: '15px' }}>Volume vs. distinct authors</h3>
-              <p className="small" style={{ margin: 0 }}>
-                {(() => {
-                  const byMsgs = [...themeSummary].sort((a, b) => b.messages - a.messages);
-                  const byAuthors = [...themeSummary].sort((a, b) => b.authors - a.authors);
-                  const topMsg = byMsgs[0];
-                  const topAuth = byAuthors[0];
-                  const secondMsg = byMsgs[1];
-                  return `${topAuth.theme} leads by distinct authors (${topAuth.authors} authors, ${topAuth.messages} messages), while ${topMsg.theme} has ${topMsg.messages} messages (${topMsg.authors} authors) vs. ${secondMsg.theme} (${secondMsg.messages} messages, ${secondMsg.authors} authors).`;
-                })()}
+        <div className="val-grid">
+          <article className="panel panel-pad val-stack">
+            <div className="kpi-card-head">
+              <h3 className="sub-heading">Full sample breakdown</h3>
+              <span className="small">n = 33 coded messages</span>
+            </div>
+            <DataTable
+              columns={['Theme', 'Messages', 'Authors', 'Positive', 'Neutral', 'Negative', 'Mixed']}
+              rows={totals}
+            />
+            <div className="val-callout">
+              <p className="small">
+                <b>Coding method:</b> {method}
+              </p>
+              <div className="theme-def-list">
+                {Object.entries(themes).map(([k, v]) => (
+                  <p key={k} className="small">
+                    <b>{k}:</b> {v}
+                  </p>
+                ))}
+              </div>
+              <p className="small">
+                <b>Context notes:</b> {notes.Context}
               </p>
             </div>
-            <div className="tablewrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Theme</th>
-                    <th>Msgs</th>
-                    <th>Authors</th>
-                    <th>Pos</th>
-                    <th>Neu</th>
-                    <th>Neg</th>
-                    <th>Mix</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {themeSummary.map((row) => (
-                    <tr key={row.theme}>
-                      <td>{row.theme}</td>
-                      <td>{row.messages}</td>
-                      <td>{row.authors}</td>
-                      <td>{row.positive}</td>
-                      <td>{row.neutral}</td>
-                      <td>{row.negative}</td>
-                      <td>{row.mixed}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="panel-pad" style={{ borderTop: '1px solid var(--line)' }}>
-              <p className="small" style={{ margin: '0 0 6px' }}>
-                <b>Tie-break rule:</b> {codebookMeta.tieBreakRules}
-              </p>
-              {codebookMeta.contextExamples.map((ex) => (
-                <p key={ex.id} className="small" style={{ margin: '4px 0 0' }}>
-                  <b>{ex.id}</b> ({ex.cue}): {ex.explanation}
-                </p>
-              ))}
-            </div>
-          </div>
+          </article>
 
-          <div className="panel">
-            <div className="panel-pad">
-              <h3 style={{ margin: '0 0 4px', fontSize: '15px' }}>
-                Blind validation ({validationConfig.targetTheme})
-              </h3>
-              <p className="small" style={{ margin: 0 }}>
-                {validationConfig.selectionMethod} ({metrics.completed}/10 reviewed)
-              </p>
+          <article className="panel panel-pad val-stack">
+            <div className="kpi-card-head">
+              <h3 className="sub-heading">Worksheet review · {totalReviewed}/10</h3>
+              <span className="window-badge is-warn">Unverified review</span>
             </div>
-            <div className="tablewrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Message</th>
-                    <th>Validator (Target?)</th>
-                    {!blindMode && <th>Label v1</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {validationSample.map((m) => (
-                    <tr key={m.id}>
-                      <td className="id-cell">{m.id}</td>
-                      <td>{m.text}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <button
-                          type="button"
-                          className={validatorChoices[m.id] === true ? 'primary-btn' : 'secondary-btn'}
-                          style={{ padding: '4px 9px', fontSize: '12px', marginRight: '4px' }}
-                          onClick={() => setChoice(m.id, true)}
-                        >
-                          Yes
-                        </button>
-                        <button
-                          type="button"
-                          className={validatorChoices[m.id] === false ? 'primary-btn' : 'secondary-btn'}
-                          style={{ padding: '4px 9px', fontSize: '12px' }}
-                          onClick={() => setChoice(m.id, false)}
-                        >
-                          No
-                        </button>
-                      </td>
-                      {!blindMode && (
-                        <td>
-                          <span className="pill">
-                            {m.theme === validationConfig.targetTheme ? 'Yes (Target)' : 'No (Other)'}
-                          </span>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="panel-pad" style={{ borderTop: '1px solid var(--line)' }}>
-              <p className="small" style={{ margin: 0 }}>
-                <b>2×2 Matrix:</b> TP={metrics.tp} · FP={metrics.fp} · FN={metrics.fn} · TN={metrics.tn} |{' '}
-                <b>Precision:</b> {metrics.precision !== null ? `${(metrics.precision * 100).toFixed(1)}%` : '—'} ·{' '}
-                <b>Recall:</b> {metrics.recall !== null ? `${(metrics.recall * 100).toFixed(1)}%` : '—'} ·{' '}
-                <b>F1:</b> {metrics.f1 !== null ? `${(metrics.f1 * 100).toFixed(1)}%` : '—'}
-              </p>
-            </div>
-          </div>
+            <p className="small">
+              Submitted answers are the reference for scoring. Independent review by another member is unverified.{' '}
+              {selection}
+            </p>
+
+            {done && (
+              <>
+                <div className="val-metrics">
+                  <div className="val-metric-tile">
+                    <span>Precision</span>
+                    <b>{ratio(tp, tp + fp)}</b>
+                  </div>
+                  <div className="val-metric-tile">
+                    <span>Recall</span>
+                    <b>{ratio(tp, tp + fn)}</b>
+                  </div>
+                  <div className="val-metric-tile">
+                    <span>F1 Score</span>
+                    <b className="accent-val">{ratio(2 * tp, 2 * tp + fp + fn)}</b>
+                  </div>
+                  <div className="val-metric-tile">
+                    <span>Agreement</span>
+                    <b>{ratio(tp + tn, 10)}</b>
+                  </div>
+                </div>
+
+                <DataTable
+                  columns={['Initial / Reviewer', 'Yes', 'No']}
+                  rows={[
+                    ['Yes (Travel info)', `${tp} (TP)`, `${fp} (FP)`],
+                    ['No (Other)', `${fn} (FN)`, `${tn} (TN)`],
+                  ]}
+                />
+
+                <div className="val-callout">
+                  <p className="small">
+                    <b>Disagreement note:</b> {explanation}
+                  </p>
+                </div>
+              </>
+            )}
+
+            <details className="review-details">
+              <summary>Inspect all 10 reviewed messages</summary>
+              <DataTable
+                columns={['ID', 'Reviewer', 'Initial label']}
+                rows={review.map((r) => [
+                  r.id,
+                  answers[r.id],
+                  r.theme === 'Travel information' ? 'Yes' : 'No',
+                ])}
+              />
+            </details>
+          </article>
         </div>
       </section>
 
       <section className="section" id="advisory">
         <div className="section-head">
           <div>
-            <h2>Advisory recommendation, partners &amp; KPI</h2>
-            <p>
-              {scopeMetadata.group} · {scopeMetadata.platform} · Scope &amp; evidence traceability
-            </p>
+            <h2>Transfer advisory &amp; operator KPI</h2>
+            <p>Actionable commuter guidance, partner outreach, and 30-day response target.</p>
           </div>
+          <span className="meta-pill">Baseline: 14.3% → Goal: ≥30%</span>
         </div>
 
-        <div className="two">
-          <div className="panel">
-            <div className="panel-pad">
-              <h3 style={{ margin: '0 0 4px', fontSize: '15px' }}>
-                Issue comparison by thread ({advisoryDetails.mainIssue} vs. {advisoryDetails.competingIssue})
-              </h3>
-              <p className="small" style={{ margin: 0 }}>
-                Message counts and distinct-author counts per thread
-              </p>
-            </div>
-            <div className="tablewrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Thread</th>
-                    <th>Route Info (Msgs / Authors)</th>
-                    <th>Service &amp; Queuing (Msgs / Authors)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {threadComparison.map((row) => (
-                    <tr key={row.thread}>
-                      <td className="id-cell">{row.thread}</td>
-                      <td>
-                        {row[advisoryDetails.mainIssue].messages} / {row[advisoryDetails.mainIssue].authors}
-                      </td>
-                      <td>
-                        {row[advisoryDetails.competingIssue].messages} / {row[advisoryDetails.competingIssue].authors}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="panel-pad" style={{ borderTop: '1px solid var(--line)' }}>
-              <div className="analytic-layer-tag">Prescriptive Action (Ch. 10)</div>
-              <div className="advisory" style={{ marginBottom: '10px', marginTop: '6px' }}>
+        <div className="val-grid">
+          <div className="val-stack">
+            <article className="panel panel-pad val-stack">
+              <span className="analytic-layer-tag">Commuter Advisory</span>
+              <p className="advisory" style={{ margin: 0 }}>
                 {advisory}
+              </p>
+
+              <div className="kpi-box">
+                <div className="kpi-card-head">
+                  <div>
+                    <span className="analytic-layer-tag">30-Day Response KPI</span>
+                    <h3 className="sub-heading" style={{ marginTop: '2px' }}>
+                      Direct answers to travel-info messages
+                    </h3>
+                  </div>
+                  <b className="accent-val" style={{ fontSize: '15px' }}>
+                    14.3% <span className="small" style={{ fontWeight: 500 }}>→ ≥30% goal</span>
+                  </b>
+                </div>
+                <div className="kpi-bar-track" role="img" aria-label="Baseline 14.3% against 30% target">
+                  <div className="kpi-bar-fill" style={{ width: '14.3%' }} />
+                  <div className="kpi-bar-target" style={{ left: '30%' }} title="30% Goal" />
+                </div>
+                <div className="kpi-bar-labels">
+                  <span>Baseline: 2 / 14 (M060→M061, M087→M088)</span>
+                  <span className="dot-pink">Target: ≥30%</span>
+                </div>
+                <p className="small" style={{ marginTop: '8px' }}>
+                  {notes.KPI}
+                </p>
               </div>
-              <div className="analytic-layer-tag" style={{ marginTop: '10px' }}>Observed Evidence</div>
-              {advisoryDetails.citedMessages.map((c) => (
-                <p key={c.id} className="small" style={{ margin: '4px 0 0' }}>
-                  <b>{c.id}</b> ({c.thread}, {c.author}): {c.connection}
+            </article>
+
+            <div className="partner-grid">
+              <article className="partner-card">
+                <div className="partner-head">
+                  <span className="thread-tag">Partner A53</span>
+                  <span className="small">24 incoming senders</span>
+                </div>
+                <p className="small" style={{ marginTop: '8px', lineHeight: 1.55 }}>
+                  Ask A53 to clarify live tracker availability for the 24 distinct incoming commenters. Confirm
+                  willingness first.
+                </p>
+              </article>
+              <article className="partner-card">
+                <div className="partner-head">
+                  <span className="thread-tag">Partner A55</span>
+                  <span className="small">Two-way A86 exchange</span>
+                </div>
+                <p className="small" style={{ marginTop: '8px', lineHeight: 1.55 }}>
+                  Ask A55 to share Guadalupe transfer guidance through the two-way A86 exchange. Confirm willingness
+                  first.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <article className="panel panel-pad val-stack">
+            <div className="kpi-card-head">
+              <h3 className="sub-heading">Travel vs. Cost by thread</h3>
+              <span className="small">4 captured threads</span>
+            </div>
+            <DataTable
+              columns={['Thread', 'Travel msgs', 'Travel authors', 'Cost msgs', 'Cost authors']}
+              rows={comparison}
+            />
+            <div className="val-callout">
+              {['Findings', 'Evidence', 'Checks', 'Network'].map((key) => (
+                <p key={key} className="small">
+                  <b>{key}:</b> {notes[key]}
                 </p>
               ))}
             </div>
-          </div>
-
-          <div className="side-stack">
-            <div className="panel panel-pad">
-              <h3 style={{ margin: '0 0 12px', fontSize: '15px' }}>Partner accounts &amp; distinct roles</h3>
-              <div className="partner-grid">
-                {advisoryDetails.partners.map((p) => (
-                  <div key={p.accountId} className="partner-card">
-                    <div className="partner-head">
-                      <span className="id-cell">{p.accountId}</span>
-                      <span className="pill">{p.role}</span>
-                    </div>
-                    <p className="small" style={{ margin: '8px 0 0' }}>
-                      {p.justification}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="panel panel-pad">
-              <div className="kpi-card-head">
-                <h3 style={{ margin: 0, fontSize: '15px' }}>Follow-up KPI</h3>
-                <span className="pill">Baseline: {baselinePct}%</span>
-              </div>
-              <p className="small" style={{ margin: '6px 0 10px' }}>
-                {advisoryDetails.kpi.name} · <code>{advisoryDetails.kpi.formula}</code>
-              </p>
-              <div className="kpi-bar-track" aria-label={`Baseline ${baselinePct}% toward 34% target (0% to 50% scale)`}>
-                <div
-                  className="kpi-bar-fill"
-                  style={{ width: `${Math.min(100, (Number(baselinePct) / 50) * 100)}%` }}
-                />
-                <div className="kpi-bar-target" style={{ left: `${(34 / 50) * 100}%` }} title="Target: 34.0%" />
-              </div>
-              <div className="kpi-bar-labels">
-                <span>0%</span>
-                <span>Baseline: {routeCount}/{data.length} ({baselinePct}%)</span>
-                <span>Target: ≥34.0% · 50% max</span>
-              </div>
-              <p className="small" style={{ margin: '10px 0 0' }}>
-                {advisoryDetails.kpi.target}
-              </p>
-            </div>
-
-            <div className="panel panel-pad">
-              <h3 style={{ margin: '0 0 8px', fontSize: '15px' }}>Verification, limitation &amp; exclusions</h3>
-              <p className="small" style={{ margin: '0 0 8px' }}>
-                <b>Verify before publishing:</b> {advisoryDetails.verificationSteps}
-              </p>
-              <p className="small" style={{ margin: '0 0 8px' }}>
-                <b>Limitation:</b> {advisoryDetails.limitation}
-              </p>
-              <p className="small" style={{ margin: 0, paddingTop: '8px', borderTop: '1px solid var(--line)' }}>
-                <b>Scope &amp; exclusions:</b> {data.length + excludedMessages.length} collected, {data.length} retained,{' '}
-                {excludedMessages.length} excluded (
-                {excludedMessages.map((e) => `${e.id}: ${e.exclusionReason}`).join('; ')}).{' '}
-                {scopeMetadata.dataQualityNote}
-              </p>
-            </div>
-          </div>
+          </article>
         </div>
       </section>
     </>

@@ -23,7 +23,7 @@ export default function SourcesSection() {
                     strokeWidth="2.2"
                     strokeLinecap="round"
                   />
-                  <path d="M14 4c.7 2.2 2.1 3.4 4 3.7" stroke="#7c75ff" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M14 4c.7 2.2 2.1 3.4 4 3.7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
               </span>
             </div>
